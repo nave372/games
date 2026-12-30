@@ -144,3 +144,5 @@ dialog>.b,.opts .b{width:100%;min-height:52px;font-size:18px}.opts{display:grid;
 nav button{max-width:150px}
 #a2hs{position:relative;background:#fff6df;color:#3a1a0f;border-radius:18px;padding:12px 16px;max-width:360px;font-size:15px;line-height:1.35;text-align:center}#a2hs svg{vertical-align:-4px}
 .seg{top:0;z-index:1;box-shadow:0 -24px 0 var(--bg)}
+
+.xx{position:sticky;top:0;float:right;z-index:4;width:44px;height:44px;border-radius:50%;background:#3a1a0f;color:#fff;font-size:28px;font-weight:800;line-height:40px;padding:0;margin:-8px -4px -36px 0;box-shadow:0 0 0 3px #fff6df}

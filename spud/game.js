@@ -140,7 +140,8 @@ function live(t){
 function fxs(){const l=S.buffs.map(b=>[b.n,b.t,b.v<0]);if(S.pot)l.unshift([SAUCES[S.pot.i].n,S.pot.t]);htm($('#fxs'),l.map(([n,t,bad])=>`<span class="${bad?'bad':''}">${n} ${time(t)}</span>`).join(''))}
 function message(){const m=msgOf(S.msg);if(!m)return;snd.roll();show(`<div class="who"><svg viewBox="-20 -14 140 118">${spud(m.h,0,0,1,m.c)}</svg></div><h2>${m.w}</h2><p class="bubble">${m.t}</p><div class="opts">${m.a.map((x,j)=>`<button class="b ${j?'r':''}" data-a="ans" data-v="${j}">${x[0]}</button>`).join('')}</div>`)}
 /* dialogs */
-const D=$('#dlg'),show=h=>{D.innerHTML=h;D.scrollTop=0;if(!D.open)D.showModal()};
+const D=$('#dlg'),show=h=>{D.innerHTML='<button class="xx" data-a="x" aria-label="Close">×</button>'+h;D.scrollTop=0;if(!D.open)D.showModal()};
+D.addEventListener('click',e=>{if(e.target!==D)return;const r=D.getBoundingClientRect();if(e.clientY<r.top||e.clientY>r.bottom||e.clientX<r.left||e.clientX>r.right)D.close()});
 function interview(){const a=applicants();save();const best=Math.max(...a.map(id=>CREW.find(c=>c.id===id).r));snd.roll();setTimeout(()=>{if(best>1){best>2?snd.huge():snd.big();buzz('big');party(best>2)}},520);
  show(`<h2>${best>2?'No way. Look who it is':'Pick one'}</h2><p>Who gets the job?</p><div class="g3">${a.map(id=>{const c=CREW.find(c=>c.id===id),l=clv(id);return`<button class="cr r${c.r}" data-a="pick" data-v="${id}">${face(c)}<h3>${c.n}</h3><p>${RAR[c.r]}, ${TYPES[c.t].toLowerCase()}<br>${EFF[c.k](c.v)}<br>${l?`You have level ${l}`:'New'}</p></button>`}).join('')}</div>`)}
 const tog=(k,n,on)=>`<button class="tog" role="switch" aria-checked="${on}" data-a="tog" data-v="${k}">${n}<i></i></button>`;
