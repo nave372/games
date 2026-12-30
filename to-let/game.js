@@ -161,6 +161,8 @@ function draw(){if(!S||!open)return;if(sheet){const u=shU();if(!u||!u.open){shee
   if(shop){const[s,h]=shopView();if(s!==shsig){const e=$('#shop'),y=e.scrollTop;e.innerHTML=h;e.scrollTop=y;shsig=s;e.style.backgroundImage=`url(${tile('shop')})`;paintB(1)}}}
  live();tutor()}
 $('#page').addEventListener('click',e=>{if(tab!=='city'||e.target.id!=='mapc')return;const r=e.target.getBoundingClientRect(),x=(e.clientX-r.left)/r.width*390,y=(e.clientY-r.top)/r.width*390-mapOff;if(plusMap(x,y))return;let b=-1,bd=70;LOTS.forEach(([lx,ly],i)=>{const q=Math.hypot(lx-x,(ly-35-y)*.75);if(q<bd){bd=q;b=i}});if(b>=0){snd.tap();lot(b)}});
+/* tap a face on the Lives page */
+$('#page').addEventListener('click',e=>{if(e.target.id!=='web')return;const r=e.target.getBoundingClientRect(),k=360/r.width,x=(e.clientX-r.left)*k,y=(e.clientY-r.top)*k,p=cu(),l=p.units.map((u,i)=>u.ten?i:-1).filter(i=>i>=0);if(l.length<2)return;let b=null,bd=42;l.forEach((q,i)=>{const[wx,wy]=webXY(l.length,i,360,r.height*k),d=Math.hypot(wx-x,wy+5-y);if(d<bd){bd=d;b=q}});snd.tap();buzz('tap');webSel=b===webSel?null:b;draw();if(webSel!=null){const w=$('#web'),P=$('#page');P.scrollBy({top:w.getBoundingClientRect().top-app.getBoundingClientRect().top-$('#hud').offsetHeight-72,behavior:calm.matches?'auto':'smooth'})}});
 /* ---- tutorial ---- */
 function intro(){talk('talk:p','Aunt Philomena','Last will and testament','If you’re reading this, I’m gone. I’ve left you 12 Basin Lane. It has three flats, one working light and a great deal of character. Look after whoever moves in. That’s the whole trick, pet.',btn('intro2','','Take the keys','g full'),5)}
 function tutor(){const H=$('#hand'),P0=$('#tip');let x=null,y=0,t='';if(open&&S.tut<9&&!D.open){const p=cu(),u=p.units[0];
