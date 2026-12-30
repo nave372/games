@@ -107,7 +107,7 @@ const MOVE={
  infl:{n:'Go live',d:'Hits harder every time you use it',hit:1,grow:.5,cd:1},
  mag:{n:'Light fingers',d:'Hits, and pockets their defence',hit:1.2,steal:1,cd:1}};
 const GMOVE={
- poach:['Maxwell Grabb has offered {a} a flat with a balcony and a machine that peels oranges.',['Knock a bit off the rent',[['drop'],['bondme',10]],'{a} stays. “I don’t even like oranges,” they say. They looked it up, though.'],['Let {a} choose',[['stay']],'{a} laughs, tears up the letter and asks you to fix the tap.','{a} is gone by teatime. There’s an orange on the mat, perfectly peeled.']],
+ poach:['Maxwell Grabb has offered {A} a flat with a balcony and a machine that peels oranges.',['Knock a bit off the rent',[['drop'],['bondme',10]],'They stay. “I don’t even like oranges,” says {a}, who definitely looked it up.'],['Let them choose',[['stay']],'{a} laughs, tears up the letter and asks you to fix the tap.','Gone by teatime. There’s an orange on the mat, perfectly peeled.']],
  blimp:['GRABB’S FLATS. SAME DAMP, HALF THE PRICE. He’s put it on a blimp above {p}.',['Paint a bigger sign',[['cash',-.02],['rep',6]],'Yours says “AT LEAST WE FIX IT”. People honk as they drive past.'],['Have a word with the pigeons',[['maybe',.6,[['gems',5]],[['mood',-4]]]],'You don’t ask what happened. The blimp drops a gem on the way down.','The pigeons like the blimp. They’ve moved onto the blimp.']],
  road:['Grabb’s digging up the road outside {p}. Nobody’s said why. The sign says SORRY NOT SORRY.',['Bring the lads tea',[['soul',1],['mood',4]],'They stop at three and mend your gutters on the way out.'],['Dig back',[['maybe',.5,[['cash',4]],[['cash',-.04]]]],'You hit a Roman bath. The museum pays for everything.','You hit his pipe. It turns out it was your pipe.']],
  croc:['Somebody’s told the council that you keep a crocodile in {p}. The writing’s very neat.',['Show them round',[['rep',5]],'No crocodile. They seem let down. They give you full marks anyway.'],['Borrow a crocodile',[['gems',5]],'It goes extremely well. He signs autographs. The council wants him back in spring.']],
@@ -121,7 +121,7 @@ const LIVE=[
  {id:'bake',n:'The big bake off',d:'Everyone’s 6 points happier. It’s the smell.',how:'Hearts, move ins and stray buns count.',src:{ht:6,mv:8,catch:9,bond:8},spr:'bun',c:['#c8763c','#f2b632'],prize:['gems',80],fx:{mood:6}},
  {id:'ghost',n:'The haunting',d:'Things break less. They’re too scared to.',how:'Catch ghosts in the flats. Mysteries count for a lot.',src:{catch:10,cs:45,fix:4,ev:6},spr:'ghost',c:['#3b3a6a','#6b5aa8'],prize:['theme','haunt'],fx:{brk:.7}},
  {id:'flea',n:'Flea market',d:'Auctions come round three times as fast.',how:'Auctions, jobs and lost teapots count.',src:{au:22,q:10,catch:9},spr:'pot',c:['#2f8f6b','#5fc48a'],prize:['tre',3],fx:{auc:3}},
- {id:'pets',n:'Pet parade',d:'Pets learn twice as fast.',how:'Pet your pets, and catch the runaways.',src:{pet:6,catch:9,ht:3},spr:'paw',c:['#e2475f','#ff9fb2'],prize:['pet','dragon'],fx:{pet:2}},
+ {id:'pets',n:'Pet parade',d:'Pets learn twice as fast.',how:'Pet your pets, and catch the runaways.',src:{pet:3,catch:9,ht:3},spr:'paw',c:['#e2475f','#ff9fb2'],prize:['pet','dragon'],fx:{pet:2}},
  {id:'cup',n:'Cup final',d:'Your team is 20% stronger in showdowns.',how:'Showdowns count for a lot. So do footballs.',src:{duel:40,catch:9,shift:2,fix:3},spr:'ball',c:['#25a35a','#8fd14f'],prize:['key',3],fx:{duel:.2}}];
 const XMAS={id:'xmas',n:'Winter lights',d:'Rent is up 15%, and everyone’s 4 points happier.',how:'Everything helps a bit. Presents help a lot.',src:{fix:4,ht:4,mv:6,ev:6,q:8,au:10,catch:10,cs:25,duel:20},spr:'gift',c:['#c8304a','#2e8b57'],prize:['theme','lodge'],fx:{rent:.15,mood:4}};
 const LTIER=[25,60,110,170,250,340,450,600],LGIFT=[['cash',5],['gems',10],['boost',20],['tre',1],['gems',20],['cash',20],['key',1],null];
@@ -166,8 +166,8 @@ const PAINT=['#c4553c','#e0b469','#5d8a94','#e8e2d6','#6b5b73','#3f5f8a','#4f8a5
 Object.assign(FEAT,{bonds:4,live:5,pets:7,cases:9,rival:10,shift:12});
 GOALS.push(
  {id:'pal',n:'Good neighbours',d:x=>`See ${x} friendships start`,v:()=>S.st.pal,t:[3,15,50,120,300]},{id:'wed',n:'Something borrowed',d:x=>`Host ${x} wedding${x>1?'s':''}`,v:()=>S.st.wed,t:[1,5,12,30,75]},
- {id:'du',n:'Grabb’s bad day',d:x=>`Win ${x} showdowns`,v:()=>S.st.du,t:[1,10,30,80,200]},{id:'cs',n:'Elementary',d:x=>`Solve ${x} mysteries`,v:()=>S.st.cs,t:[1,8,25,60,150]},
- {id:'pt',n:'Animal lover',d:x=>`Own ${x} different kinds of pet`,v:()=>new Set(S.pets.map(p=>p.k)).size,t:[1,3,5,8,10]},{id:'sh',n:'Double shift',d:x=>`Fix ${x} things in one long shift`,v:()=>S.sh.best,t:[5,10,18,28,45]},
+ {id:'du',n:'Grabb’s bad day',d:x=>`Win ${x} showdown${x>1?'s':''}`,v:()=>S.st.du,t:[1,10,30,80,200]},{id:'cs',n:'Elementary',d:x=>x>1?`Solve ${x} mysteries`:'Solve a mystery',v:()=>S.st.cs,t:[1,8,25,60,150]},
+ {id:'pt',n:'Animal lover',d:x=>x>1?`Own ${x} different kinds of pet`:'Own a pet',v:()=>new Set(S.pets.map(p=>p.k)).size,t:[1,3,5,8,10]},{id:'sh',n:'Double shift',d:x=>`Fix ${x} things in one long shift`,v:()=>S.sh.best,t:[5,10,18,28,45]},
  {id:'ms',n:'Five star landlord',d:x=>`Earn ${x} building stars`,v:()=>S.st.ms,t:[3,12,30,70,150]},{id:'bk',n:'Seen it all',d:x=>`Fill ${x} spaces in your album`,v:()=>bookN(),t:[10,25,45,65,85]});
 GOALS.find(g=>g.id==='ch').t=[2,10,24,48,72];
 ISS.push(

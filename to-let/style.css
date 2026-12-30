@@ -170,3 +170,10 @@ dialog[data-k=duel] .dbn{height:min(260px,38vh)}dialog[data-k=duel]{padding-bott
 dialog[data-k=pick] .t{font-size:13.5px}
 dialog:not(.hb)>h2:first-of-type,dialog:not(.hb)>h2:first-of-type+p{padding:0 42px}
 .dm span{display:block}
+
+#who{position:relative;margin-top:14px;padding:9px 18px;border-radius:99px;background:#1a1430a8;color:#fff;font:600 15px Fredoka,sans-serif;border:0}#who+#tv{margin-top:10px}
+.tog .tv{margin-left:auto;font-weight:600;color:var(--soft)}
+#nmi{width:100%;box-sizing:border-box;padding:14px 16px;border-radius:16px;border:3px solid #d8cdb6;background:#fff;color:#22304f;font:600 20px Fredoka,sans-serif;text-align:center}#nmi:focus{outline:0;border-color:var(--blue)}
+.t[data-off]{opacity:.5}.b.tp{margin-bottom:14px}
+.sh .fl{min-width:0}.sh h3{font-size:clamp(16px,4.7vw,20px)}
+.g4 .t{padding:7px 5px}.t b{overflow:hidden;text-overflow:ellipsis}.g4 .t b{font-size:14px}.tm .t b{font-size:13px}
