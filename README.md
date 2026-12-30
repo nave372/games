@@ -2,7 +2,7 @@
 
 Two games that run in the browser and install to an iPhone home screen. No ads, no accounts, and they play offline once installed.
 
-- `to-let/` To Let, a landlord tycoon. Its cash shop is pretend and never charges anything
+- `to-let/` To Let, a landlord tycoon with neighbours who make friends and fall out, a rival to beat, live events, mysteries and pets. Its cash shop is pretend and never charges anything
 - `spud/` Spud Empire, an idle chipper tycoon
 
 `index.html` is the page for picking one.
