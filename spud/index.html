@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Spud empire</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/180.png">
+<link rel="icon" href="icons/192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Spud Empire">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#d9341f">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="stylesheet" href="fonts.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="title"><svg id="rays" viewBox="0 0 100 100" preserveAspectRatio="xMidYMid slice" aria-hidden="true"></svg><div class="logo"><span>Spud</span><span>Empire</span></div><div id="hero"></div><button class="b" id="play">Open up</button></div>
+<div id="app" inert>
+<header>
+<div class="top"><div><h1 id="cash">€0</h1><div id="per"></div></div><div class="g"><div class="n" id="gold"></div><div id="loc"></div></div><button id="gear" aria-label="Settings"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M10 1h4l.6 3 2 .9L19.3 3.2l2.5 2.5-1.7 2.7.9 2 3 .6v4l-3 .6-.9 2 1.7 2.7-2.5 2.5-2.7-1.7-2 .9-.6 3h-4l-.6-3-2-.9-2.7 1.7-2.5-2.5 1.7-2.7-.9-2-3-.6v-4l3-.6.9-2-1.7-2.7 2.5-2.5 2.7 1.7 2-.9zM12 8.5a4 4 0 1 0 0 8 4 4 0 0 0 0-8z"/></svg></button></div>
+<div class="awn"></div>
+</header>
+<main>
+<section id="floor" aria-label="Production line">
+<div class="bar"><div id="hint" aria-live="polite"></div><button id="msg" data-a="msg"></button><button id="sauce" aria-label="Use hot sauce for double speed"><svg viewBox="0 0 24 34" aria-hidden="true"><path d="M9 0h6v5H9z" fill="#2f8f3a"/><path d="M9 5h6v5q5 3 5 8v14q0 2-2 2H6q-2 0-2-2V18q0-5 5-8z" fill="#d9341f"/><path d="M4 19h16v9H4z" fill="#fff"/><path d="M12 20q4 4 0 7-4-3 0-7z" fill="#f29a12"/></svg><b></b></button><button id="mode"></button></div>
+<div id="line"></div><div id="fxs"></div>
+</section>
+<section id="panel" hidden></section>
+</main>
+<nav role="tablist" id="nav"></nav>
+</div>
+<button id="vip" hidden aria-label="Tap the VIP customer for a bonus"></button>
+<div id="hand" hidden aria-hidden="true"><svg viewBox="0 0 40 48"><path d="M14 4q4-3 7 1v16l12 4q5 2 4 8l-3 13H16L4 30q-1-5 5-4l5 4z" fill="#fff" stroke="#3a1a0f" stroke-width="3" stroke-linejoin="round"/></svg></div>
+<div id="toast" aria-live="polite"></div>
+<canvas id="fx" aria-hidden="true"></canvas>
+<dialog id="dlg"></dialog>
+<script src="engine.js"></script>
+<script src="world.js"></script>
+<script src="art.js"></script>
+<script src="audio.js"></script>
+<script src="game.js"></script>
+<script src="install.js"></script>
+</body>
+</html>
