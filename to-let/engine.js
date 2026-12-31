@@ -15,7 +15,7 @@ const FEAT={jobs:2,map:3,staff:3,events:3,fac:4,pass:5,auction:6,bank:8};
 const on=k=>S.lvl>=FEAT[k]||S.city>0;
 const newUnit=open=>({open,f:[1,1,1,1,1,1],ten:null,due:0,iss:null,apps:null,appIn:6,wp:-1,th:null,re:0});
 const newProp=i=>({i,units:PROPS[i].cost===0?[newUnit(true),newUnit(false),newUnit(false)]:Array.from({length:PROPS[i].u},(_,k)=>newUnit(k<1)),fac:{ground:null,roof:null},pt:null});
-const fresh=()=>({v:1,cash:25,gems:15,keys:0,keysAll:0,xp:0,lvl:1,city:0,run:0,life:0,time:600,props:[newProp(0),null,null,null,null,null],cur:0,staff:{},perk:{},soul:0,rep:15,sp:{},tre:{},loan:0,boost:0,inbox:[],evIn:60,issIn:50,careIn:60,auIn:0,quests:[],qSwap:0,goal:{},st:{col:0,up:0,fix:0,perf:0,mv:0,ht:0,au:0,ev:0,q:0,pal:0,love:0,wed:0,du:0,cs:0,ms:0,pet:0,catch:0},pass:{xp:0,f:0,p:0,prem:0,n:1},daily:{n:0,day:''},own:{},fake:0,mine:0,nm:'',agIn:0,wps:4,lastEv:-1,me:{sk:0,hr:'short',hc:'#3a2418',top:'#2f7bf0',leg:'#22304f',scarf:'#ffc93d'},tut:0,mute:0,music:1,buzz:1,seen:{},t:Date.now(),...freshPlus()});
+const fresh=()=>({v:1,cash:25,gems:15,keys:0,keysAll:0,xp:0,lvl:1,city:0,run:0,life:0,time:600,props:[newProp(0),null,null,null,null,null],cur:0,staff:{},perk:{},soul:0,rep:15,sp:{},tre:{},loan:0,boost:0,inbox:[],evIn:60,issIn:50,careIn:60,auIn:0,quests:[],qSwap:0,goal:{},st:{col:0,up:0,fix:0,perf:0,mv:0,ht:0,au:0,ev:0,q:0,pal:0,love:0,wed:0,du:0,cs:0,ms:0,pet:0,catch:0},pass:{xp:0,f:0,p:0,prem:0,n:1},daily:{n:0,day:''},own:{},fake:0,mine:0,nm:'',agIn:0,wps:4,lastEv:-1,me:{sk:0,hr:'short',hc:'#3a2418',top:'#2f7bf0',leg:'#22304f',scarf:'#ffc93d'},tut:0,mute:0,music:1,buzz:1,seen:{},t:Date.now(),...freshPlus(),...freshLate()});
 const pk=id=>S.perk[id]||0,sl=id=>S.staff[id]||0,city=()=>CITIES[S.city%CITIES.length];
 const CMB=()=>S.eco>1?TUNE.cm:8,CM=()=>CMB()**S.city*(1+(city().fx.cost||0)),IM=()=>TUNE.im**S.city;
 const careT=l=>Math.max(5,Math.round(110*.8**(l-1)));
@@ -43,9 +43,9 @@ function buyMax(p,u,i){const c=itemCost(p,u.f[i],i,1,u);return Math.max(1,Math.f
 function upgrade(p,u,i,n=1){const c=itemCost(p,u.f[i],i,n,u);if(!(S.cash>=c))return false;S.cash-=c;const a=tierOf(u.f[i]);u.f[i]+=n;S.st.up+=n;quest('up',n);addXp(Math.min(n,10)*.35);return{tier:tierOf(u.f[i])>a?tierOf(u.f[i]):0,mile:MILES.some(m=>u.f[i]>=m&&u.f[i]-n<m)}}
 function bestItem(p,u){let b=0,bv=-1;for(let i=0;i<6;i++){const l=u.f[i],m=nextMile(l),n=m-l<=5?m-l:1,v=(val(l+n)-val(l))*loveW(p,u,i)/itemCost(p,l,i,n);if(v>bv){bv=v;b=i}}return b}
 const openCost=(p,k)=>PROPS[p.i].cost?propCost(p.i)*.16*1.9**k:[0,90,900][k]*CM();
-function openUnit(p,k){const u=p.units[k],c=openCost(p,k);if(u.open||(k&&!p.units[k-1].open)||S.cash<c)return false;S.cash-=c;u.open=true;u.appIn=4;addXp(20);return true}
+function openUnit(p,k){const u=p.units[k],c=openCost(p,k);if(u.open||(k&&!p.units[k-1].open)||S.cash<c)return false;S.cash-=c;u.open=true;u.appIn=4;looks(p,k);addXp(20);return true}
 const propCost=i=>PROPS[i].cost*PCK()**i*CM();
-function buyProp(i){if(S.props[i]||(i&&!S.props[i-1])||S.cash<propCost(i))return false;S.cash-=propCost(i);S.props[i]=newProp(i);S.cur=i;addXp(60+40*i);return true}
+function buyProp(i){if(S.props[i]||(i&&!S.props[i-1])||S.cash<propCost(i))return false;S.cash-=propCost(i);S.props[i]=newProp(i);looks(S.props[i],0);S.cur=i;addXp(60+40*i);return true}
 const facCost=(p,l)=>Math.max(400*CM(),propCost(p.i)*.12)*3.2**l;
 function buyFac(p,k,id){const f=p.fac[k],l=f&&f.id===id?f.l:0;if(l>=10)return false;const c=facCost(p,f?Math.max(0,f.id===id?l:f.l-1):0);if(S.cash<c)return false;S.cash-=c;p.fac[k]={id,l:f&&f.id!==id?f.l:l+1};addXp(20);return true}
 /* mood: every reason, so the player can see why */
@@ -148,10 +148,11 @@ const canSell=()=>!!S.props[5]&&S.run>=needRun();
 const keyGain=()=>canSell()?Math.floor((10+6*S.city)*(S.run/needRun())**.28):0;
 const perkCost=p=>Math.ceil(p.c*p.g**pk(p.id));
 function buyPerk(id){const p=PERKS.find(p=>p.id===id),c=perkCost(p);if(pk(id)>=p.m||S.keys<c)return false;S.keys-=c;S.perk[id]=pk(id)+1;return true}
-function sellUp(){const g=keyGain();if(!g)return 0;eachUnit(u=>moveOut(u));const k=S;S=Object.assign(fresh(),{cash:25*TUNE.cm**(k.city+1)});
- for(const x of['gems','xp','lvl','life','perk','soul','sp','tre','goal','st','pass','daily','own','fake','wps','mute','music','buzz','seen','boost','me','nm','mine','nid','star','sh','pets','pr','prIn','th','bk','le','nv','ph'])S[x]=k[x];S.gr.pl=k.gr.pl;for(const q of S.pets)q.at=null;cgen++;
+function sellUp(){const g=keyGain();if(!g)return 0;const rb=snap(),hist=[...S.hist,[S.city,S.tk?Math.round(S.tc):0,g]].slice(-12);eachUnit(u=>moveOut(u));const k=S;S=Object.assign(fresh(),{cash:25*TUNE.cm**(k.city+1)});
+ for(const x of['gems','xp','lvl','life','perk','soul','sp','tre','goal','st','pass','daily','own','fake','wps','mute','music','buzz','seen','boost','me','nm','mine','nid','star','sh','pets','pr','prIn','th','bk','le','nv','ph','bm','arr'])S[x]=k[x];S.rb=rb;S.hist=hist;S.gr.pl=k.gr.pl;for(const q of S.pets)q.at=null;cgen++;
  S.keys=k.keys+g;S.keysAll=k.keysAll+g;S.city=k.city+1;S.rep=Math.max(15,k.rep*.6);S.tut=99;S.inbox=[];if(pk('agent'))S.staff.agent=pk('agent');if(pk('care'))S.staff.care=2*pk('care');
  if(pk('start')){const l=1+10*pk('start');S.props[0].units.forEach(u=>u.f=u.f.map(()=>l))}
+ looks(S.props[0],0);
  while(S.quests.length<3)S.quests.push(newQuest());return g}
 /* gem shop: real uses for gems */
 const GEMUSE=[{id:'boost',n:'Rent day',d:'Double rent for 30 minutes',g:20},{id:'skip1',n:'Skip an hour',d:'An hour of rent, right now',g:35},{id:'skip8',n:'Skip 8 hours',d:'A whole night’s rent, right now',g:180},{id:'lot',n:'Private sale',d:'A random treasure, no bidding',g:60},{id:'key',n:'Golden key',d:'One golden key',g:150}];
@@ -165,7 +166,7 @@ function pretend(id){const s=SHOP.find(x=>x.id===id);if(s){S.fake+=s.p;S.gems+=s
 /* time */
 let acc=0,ev=[];
 function second(dt,r=rnd){ /* slower rules, once a second */
- gCache=G();let hs=0,n=0;
+ gCache=G();S.tc+=dt;let hs=0,n=0;
  eachUnit((u,p,k)=>{
   if(!u.open)return;
   if(!u.ten){if(!u.apps&&(u.appIn-=dt)<=0){if(S.star){u.star=1;S.star=0}makeApps(p,u,r);ev.push(['apps',p.i,k])}return}
@@ -182,11 +183,11 @@ function second(dt,r=rnd){ /* slower rules, once a second */
 function tick(dt,r=rnd){S.time=(S.time+dt*2.4)%1440;S.boost=Math.max(0,S.boost-dt);acc+=dt;while(acc>=1){acc--;second(1,r)}
  eachUnit((u,p)=>{if(!u.ten)return;const x=rentOf(p,u);if(auto(p.i))earn(x*dt);else u.due=Math.min(u.due+x*dt,Math.max(u.due,x*DUECAP))})}
 const awayCap=()=>(4+sl('acc')+2*pk('off'))*3600,awayEff=()=>.5+.05*sl('acc')+.1*pk('off');
-function away(sec){S.boost=Math.max(0,S.boost-sec);gCache=G();const s=Math.min(sec,awayCap());let x=0;
+function away(sec){S.boost=Math.max(0,S.boost-sec);gCache=G();const s=Math.min(sec,awayCap());S.tc+=s;let x=0;
  eachUnit((u,p)=>{if(!u.open)return;if(!u.ten){if(!u.apps)u.appIn=0;return}const q=rentOf(p,u);if(auto(p.i))x+=q*s*awayEff();else u.due=Math.max(u.due,Math.min(u.due+q*sec,q*DUECAP));u.ten.mods=u.ten.mods.filter(m=>(m.t-=sec)>0);if(u.ten.h>=55&&u.ten.ht<HMAX)u.ten.hx=Math.min(heartNeed(u.ten.ht),u.ten.hx+s*.35)});
  lifeAway(sec);if(x>0)earn(x);S.auIn=Math.max(0,S.auIn-sec);S.time=(S.time+sec*2.4)%1440;return x}
 /* turns any saved game into a valid one, or null */
-function clean(o){if(!o||o.v!==1||typeof o!=='object')return null;const d=fresh(),r=Object.assign({},d,{eco:1},o),fin=Number.isFinite,ob=x=>x&&typeof x==='object'&&!Array.isArray(x)?x:{};
+function clean(o){if(!o||o.v!==1||typeof o!=='object')return null;const d=fresh(),r=Object.assign({},d,{eco:1,tk:0},o),fin=Number.isFinite,ob=x=>x&&typeof x==='object'&&!Array.isArray(x)?x:{};
  for(const k in d)if(typeof d[k]==='number'&&!fin(r[k]))return null;
  const nums=(x,ok)=>Object.fromEntries(Object.entries(ob(x)).filter(([k,v])=>ok(k)&&fin(v)&&v>0));
  r.staff=nums(r.staff,k=>STAFF.some(s=>s.id===k));r.perk=nums(r.perk,k=>PERKS.some(s=>s.id===k));r.tre=nums(r.tre,k=>+k>=0&&+k<24);r.goal=nums(r.goal,k=>GOALS.some(g=>g.id===k));r.own=nums(r.own,k=>DEALS.some(g=>g.id===k));r.st=Object.assign({},d.st,nums(r.st,k=>k in d.st));r.pass=Object.assign({},d.pass,ob(r.pass));r.daily=Object.assign({},d.daily,ob(r.daily));r.seen=ob(r.seen);
@@ -196,4 +197,4 @@ function clean(o){if(!o||o.v!==1||typeof o!=='object')return null;const d=fresh(
  r.me=lk(r.me);r.nm=String(r.nm||'').replace(/[<>&"]/g,'').slice(0,14);
  r.props=PROPS.map((P,i)=>{const p=Array.isArray(r.props)&&r.props[i];if(!p||!Array.isArray(p.units))return null;const n=newProp(i);n.units=n.units.map((u,k)=>{const x=p.units[k];if(!x)return u;return{open:!!x.open,f:Array.isArray(x.f)&&x.f.length===6&&x.f.every(l=>fin(l)&&l>=1)?x.f:u.f,ten:ten(x.ten),due:Math.max(0,+x.due||0),iss:x.iss&&ISS[x.iss.k]?{k:x.iss.k,t:+x.iss.t||0}:null,apps:Array.isArray(x.apps)&&x.apps.length===3&&x.apps.every(ten)?x.apps.map((a,q)=>Object.assign(ten(a),{ref:x.apps[q].ref?1:0})):null,appIn:+x.appIn||0,wp:fin(x.wp)?x.wp:-1,th:THEMES.some(z=>z.id===x.th)?x.th:null,re:0}});if(Array.isArray(p.pt)&&PAINT[p.pt[0]]&&TRIM[p.pt[1]]&&DOOR[p.pt[2]])n.pt=p.pt.slice(0,3);for(const k of['ground','roof']){const f=p.fac&&p.fac[k];if(f&&FAC[k].some(z=>z.id===f.id))n.fac[k]={id:f.id,l:clamp(f.l|0,1,10)}}return n});
  if(!r.props[0])return null;r.cur=r.props[r.cur]?r.cur:0;r.inbox=(Array.isArray(r.inbox)?r.inbox:[]).filter(m=>m&&(m.s?spec(m.s)&&m.c>=0&&m.c<4&&r.sp[m.s]:m.m||m.g||EVENTS[m.e]));
- r.quests=(Array.isArray(r.quests)?r.quests:[]).filter(q=>q&&QT[q.k]&&fin(q.n)&&fin(q.p)).slice(0,3);return cleanPlus(r,d,lk)}
+ r.quests=(Array.isArray(r.quests)?r.quests:[]).filter(q=>q&&QT[q.k]&&fin(q.n)&&fin(q.p)).slice(0,3);return cleanLate(cleanPlus(r,d,lk))}

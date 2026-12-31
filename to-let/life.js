@@ -165,8 +165,7 @@ const ONCE={duel:1,cs:1,pet:1,catch:1,shift:1};
 const QOK={duel:()=>on('rival')&&!S.gr.d[5],cs:()=>on('cases'),pet:()=>S.pets.length>0,catch:()=>on('live'),shift:()=>on('shift'),
  col:()=>owned().some(p=>!auto(p.i)),ht:()=>{let y=false;eachUnit(u=>{if(!u.ten||u.ten.ht<HMAX)y=true});return y},mv:()=>owned().length>1&&(S.props.includes(null)||owned().some(p=>p.units.some(u=>!u.ten))),fix:()=>S.mine||on('shift')||!(S.own.auto||sl('care')>7)};
 /* spend up to a budget on whatever's best value across a whole building */
-function doUp(p,budget){let left=Math.min(budget,S.cash),n=0,s0=S.cash;const gain=(u,i,c)=>{const l=u.f[i],m=nextMile(l),k=m-l<=5?m-l:1,q=u.ten?WEALTH[u.ten.st-1]*RENTM[u.ten.rl]*rentX(p,u):.6;return{u,i,k,c:itemCost(p,l,i,k,u),v:(val(l+k)-val(l))*loveW(p,u,i)*q}};
- const l=[];p.units.forEach(u=>{if(u.open)for(let i=0;i<6;i++)l.push(gain(u,i))});for(let z=0;z<900&&l.length;z++){let b=-1,bv=-1;l.forEach((q,j)=>{if(q.c<=left&&q.v/q.c>bv){bv=q.v/q.c;b=j}});if(b<0)break;const q=l[b];if(!upgrade(p,q.u,q.i,q.k))break;left-=q.c;n+=q.k;l[b]=gain(q.u,q.i)}return{n,x:s0-S.cash}}
+const doUp=(p,budget)=>raiseTo(p.units.filter(u=>u.open).map(u=>({p,u,cap:NOCAP})),budget);
 /* every pet that's ready */
 function fussAll(){let n=0,g=0,up=[];for(const q of S.pets){const r=fuss(q);if(r){n++;g+=r.g;if(r.up)up.push(q.n)}}return{n,g,up}}
 /* ---- once a second ---- */
