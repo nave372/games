@@ -2,7 +2,7 @@
 const BM=[1,5,'mile','max'];
 const freshLate=()=>({bm:0,arr:1,tc:0,tk:1,hist:[],rb:null});
 /* rent without the double rent boost, so nothing looks better than it is */
-const plainInc=()=>income()/(S.boost>0?2:1)*(S.loan>0?.7:1);
+const plainInc=()=>(rentInc()+shopInc())*(S.loan>0?.7:1);
 const sumVal=(p,u)=>{let q=0;for(let j=0;j<6;j++)q+=val(u.f[j])*loveW(p,u,j);return q};
 /* how much more an upgrade brings in, a second */
 function upGain(p,u,i,n){if(!u.ten)return 0;const l=u.f[i],q=sumVal(p,u);return q?rentOf(p,u)/(S.boost>0?2:1)*(val(l+n)-val(l))*loveW(p,u,i)/q:0}
@@ -27,8 +27,8 @@ function copyCost(u,p,t){let s=0;for(let i=0;i<6;i++)if(u.f[i]>t.f[i])s+=itemCos
 const behind=u=>{const o=[];eachUnit((t,p,k)=>{if(t!==u&&t.open&&u.f.some((l,i)=>l>t.f[i]))o.push({p,t,k,c:copyCost(u,p,t)})});return o};
 const avgLv=u=>u.f.reduce((a,b)=>a+b,0)/6;
 /* ---- is it time to go? ---- */
-const runFor=k=>needRun()*(k/(10+6*S.city))**(1/.28);
-function sellInfo(){const can=canSell(),now=keyGain(),inc=plainInc(),need=Math.max(0,(can?runFor(now+1):needRun())-S.run),t=inc>0?need/inc:Infinity,hr=can||S.props[5]?Math.floor((10+6*S.city)*((S.run+inc*3600)/needRun())**.28):0,avg=S.tk&&now?S.tc/now:0;
+const keyB=()=>(10+6*S.city)*keyM(),runFor=k=>needRun()*(k/keyB())**(1/.28);
+function sellInfo(){const can=canSell(),now=keyGain(),inc=plainInc(),need=Math.max(0,(can?runFor(now+1):needRun())-S.run),t=inc>0?need/inc:Infinity,hr=can||S.props[5]?Math.floor(keyB()*((S.run+inc*3600)/needRun())**.28):0,avg=S.tk&&now?S.tc/now:0;
  return{can,now,t,hr:S.run+inc*3600>=needRun()?Math.max(now,hr):now,avg,say:!can?'no':t<=600?'wait':avg?(t>avg?'go':'stay'):t>2700?'go':'eh'}}
 /* what's still sitting there */
 const waiting=()=>({jobs:S.quests.filter(q=>q.p>=q.n).length,goals:GOALS.filter(goalOk).length,pass:on('pass')?Math.max(0,passTier()-S.pass.f)+(S.pass.prem?Math.max(0,passTier()-S.pass.p):0):0,live:on('live')&&liveReady()?1:0,door:S.inbox.length,cs:S.cs?1:0,auc:on('auction')&&!S.auIn?1:0});

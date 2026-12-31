@@ -23,7 +23,7 @@ function compatWhy(a,b,near,tol=1){const o=[],A=(LIKE[a.tr]||'').split(' '),B=(L
  if(near){const q=trait(a.tr).nz,w=trait(b.tr).nz;if(Math.max(q,w)>tol&&Math.min(q,w)<2)o.push(['Too much noise through the wall',-.18])}
  if(a.id&&b.id){const h=hash2(a.id,b.id)%1000/1000*.5-.25;if(Math.abs(h)>.07)o.push([h>0?'They just click':'They rub each other up the wrong way',h])}return o}
 /* which way it's going by itself, points a second */
-function heading(q,p){const near=q.j-q.i===1,b=1+(petFx(p.i,q.i).bond||0)+(petFx(p.i,q.j).bond||0);let c0=compat(q.a,q.b,near,1+facFx(p).tol);if(q.f&1&&c0<.1)c0=.1;return c0*.2*(near?1:.45)*(c0>0?b:1)}
+function heading(q,p){const near=q.j-q.i===1,b=1+(petFx(p.i,q.i).bond||0)+(petFx(p.i,q.j).bond||0)+tp('bond')+.12*sl('soc');let c0=compat(q.a,q.b,near,1+facFx(p).tol);if(q.f&1&&c0<.1)c0=.1;return c0*.2*(near?1:.45)*(c0>0?b:1)}
 /* a pair by their ids, wherever they live. together is false if they're in different buildings */
 function pairOf(x,y){let A=byId(x),B=byId(y);if(!A||!B||A.t===B.t)return null;if(A.p===B.p&&A.k>B.k)[A,B]=[B,A];const z=S.bonds[bkey(x,y)];return{A,B,a:A.t,b:B.t,i:A.k,j:B.k,p:A.p,same:A.p===B.p,v:z?z[0]:0,f:z?z[1]:0,wait:z&&z[2]>S.tc?z[2]-S.tc:0}}
 /* ---- what you can do about it ---- */

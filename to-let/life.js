@@ -42,9 +42,9 @@ const seenT=t=>{S.bk.tr[t.tr]=1;const j=JOBS.indexOf(t.job);if(j>=0)S.bk.job[j]=
 const starsOf=p=>{let m=S.ms[p.i]||0,n=0;while(m){n+=m&1;m>>=1}return n};
 /* ---- one place for each kind of bonus ---- */
 const dist=k=>on('rival')?S.gr.d.reduce((a,x,i)=>a+(x&&DFX[i][0]===k?DFX[i][1]:0),0):0;
-const plusG=()=>(1+dist('rent'))*(1+(liveFx('rent')||0))*(1+.005*bookN());
+const plusG=()=>(1+dist('rent'))*(1+(liveFx('rent')||0))*(1+.005*bookN())*(1+tp('rent'));
 const rentX=(p,u)=>{const t=u.ten,k=p.units.indexOf(u);let m=1+.06*starsOf(p);m*=1+(petFx(p.i,k).rent||0);if(t.mate)m*=(t.mate.pal?1.6:1.7+(t.mate.wed?.1:0)+(t.kid?.15:0))+(t.mate2?.55:0);if(u.th&&into(t,themeOf(u).hob))m*=1.05;if(k>=0&&pairs(p).some(q=>(q.f&32)&&(q.i===k||q.j===k)))m*=1.1;return m};
-const heartM=(p,k,t)=>1+(trait(t.tr).heart||0)+(city().fx.heart||0)+.25*pk('heart')+giftV('heart')+facFx(p).heart+(petFx(p.i,k).heart||0)+dist('heart')+(liveFx('heart')||0);
+const heartM=(p,k,t)=>1+(trait(t.tr).heart||0)+(city().fx.heart||0)+.25*pk('heart')+giftV('heart')+facFx(p).heart+(petFx(p.i,k).heart||0)+dist('heart')+(liveFx('heart')||0)+tp('heart');
 function moodPlus(p,k,add){const u=p.units[k],t=u.ten,up=[];
  for(const q of pairs(p)){if(q.i!==k&&q.j!==k)continue;const o=q.i===k?q.b:q.a,n=duo(o),near=Math.abs(q.i-q.j)===1;
   if(q.f&1)up.push([`In love with ${n}`,16]);else if(q.v>=85)up.push([`Best friends with ${n}`,near?12:7]);else if(q.v>=40)up.push([`Friends with ${n}`,near?8:4]);else if(near&&into(o,t.hob))up.push([`${nick(folk(o).find(q=>q.hob===t.hob))} is into ${t.hob} too`,4]);
@@ -52,7 +52,7 @@ function moodPlus(p,k,add){const u=p.units[k],t=u.ten,up=[];
  up.sort((a,b)=>b[1]-a[1]).slice(0,3).forEach(q=>add(...q));
  if(t.mate)add(t.mate.pal?'Sharing with a friend':t.mate.wed?'Happily married':'Living together',t.mate.pal?9:t.mate.wed?16:12);if(t.mate2)add('It’s a bit of a squeeze',-5);if(t.kid)add(`${t.kid.n} said a word`,5);
  const h=themeOf(u);if(h)add(into(t,h.hob)?`${h.n} room, exactly right`:`${h.n} room`,into(t,h.hob)?11:2);
- const f=petFx(p.i,k);if(petAt(p.i,k))add(`${petAt(p.i,k).n} the ${petDef(petAt(p.i,k).k).n.toLowerCase()}`,4+(f.mood||0));if(liveFx('mood'))add(liveNow().e.n,liveFx('mood'))}
+ const f=petFx(p.i,k);if(petAt(p.i,k))add(`${petAt(p.i,k).n} the ${petDef(petAt(p.i,k).k).n.toLowerCase()}`,4+(f.mood||0));if(liveFx('mood'))add(liveNow().e.n,liveFx('mood'));if(tp('mood'))add('Flowers in the hall',tp('mood'));for(const q of folk(t)){const j=jobOf(q.id);if(j){const s=suits(j,q);add(s?`Loves running the ${j.k}`:`Runs the ${j.k}`,s?7:2)}}}
 /* ---- moving people about ---- */
 const swapCost=()=>Math.max(20,income()*12);
 function swapFlats(p,k,q,j){const a=p.units[k],b=q.units[j];if(a===b||!a.ten||!b.open)return false;const x=a.ten,y=b.ten;a.ten=y;b.ten=x;if(!y){b.apps=null;b.due=0;a.apps=null;a.appIn=12;a.iss=null;a.due=0}const pa=petAt(p.i,k),pb=petAt(q.i,j);if(pa)pa.at=[q.i,j];if(pb)pb.at=[p.i,k];addMod(x,'Moved flat',-3,120);if(y)addMod(y,'Moved flat',-3,120);cgen++;return true}
@@ -107,7 +107,7 @@ function applyM(m,fx,r,out){const A=m.a&&byId(m.a),B=m.b&&byId(m.b),x=A&&B&&(S.b
 function answerM(m,j,r){const T=momT(m),o=T[1+j],a=m.a&&byId(m.a),b=m.b&&byId(m.b),names={...m},out={res:[],win:null,party:0};const txt=s=>fillT(s,names),good=o[2]&&txt(o[2]),bad=o[3]&&txt(o[3]);S.st.ev++;quest('ev',1);addXp(m.m?10:12);passXp(10);if(m.m)quest('bond',1);applyM(m,o[1],r,out);return{t:out.win===false&&bad?bad:good,res:out.res,party:out.party}}
 /* ---- showdowns ---- */
 let DU=null;
-const duelM=(p,k)=>1+(clubFx(p).duel||0)+(petFx(p.i,k).duel||0)+giftV('duel')+(liveFx('duel')||0);
+const duelM=(p,k)=>1+(clubFx(p).duel||0)+(petFx(p.i,k).duel||0)+giftV('duel')+(liveFx('duel')||0)+.06*sl('law');
 const power=(t,p,k)=>10*t.st*(1+.12*t.ht)*(.6+t.h/125)*(1+.1*S.gr.pl)*duelM(p,k)*(t.mate?1.15:1)*(t.mate2?1.1:1);
 const bossPow=d=>[125,205,320,480,700,980][d]*1.4**S.city*(S.gr.ct&&S.gr.ct.d===d?.9:1);
 const plCost=()=>reward(9)*1.3**S.gr.pl;
@@ -168,7 +168,7 @@ const doUp=(p,budget)=>raiseTo(p.units.filter(u=>u.open).map(u=>({p,u,cap:NOCAP}
 function fussAll(){let n=0,g=0,up=[];for(const q of S.pets){const r=fuss(q);if(r){n++;g+=r.g;if(r.up)up.push(q.n)}}return{n,g,up}}
 /* ---- once a second ---- */
 function lifeTick(dt,r){cgen++;
- if(on('bonds')){for(const p of owned())for(const q of pairs(p)){const key=bkey(q.a.id,q.b.id),near=q.j-q.i===1;let x=S.bonds[key];if(!x)x=S.bonds[key]=[q.a.hob===q.b.hob?14:0,0];const c0=compat(q.a,q.b,near,1+facFx(p).tol),b=1+(petFx(p.i,q.i).bond||0)+(petFx(p.i,q.j).bond||0);let c=c0;if((x[1]&1)&&c<.1)c=.1;x[0]=clamp(x[0]+c*.2*dt*(near?1:.45)*(c>0?b:1),-100,100);
+ if(on('bonds')){for(const p of owned())for(const q of pairs(p)){const key=bkey(q.a.id,q.b.id),near=q.j-q.i===1;let x=S.bonds[key];if(!x)x=S.bonds[key]=[q.a.hob===q.b.hob?14:0,0];const c0=compat(q.a,q.b,near,1+facFx(p).tol),b=1+(petFx(p.i,q.i).bond||0)+(petFx(p.i,q.j).bond||0)+tp('bond')+.12*sl('soc');let c=c0;if((x[1]&1)&&c<.1)c=.1;x[0]=clamp(x[0]+c*.2*dt*(near?1:.45)*(c>0?b:1),-100,100);
    if(x[0]>=40&&!(x[1]&16)){x[1]|=16;S.st.pal++;quest('bond',1);addXp(6);ev.push(['pal',p.i,q.i,q.j,duo(q.a),duo(q.b)])}}
   for(const p of owned()){const o=S.ms[p.i]||0;MAST.forEach((m,j)=>{if(!(S.ms[p.i]>>j&1)&&m.v(p)>=1){S.ms[p.i]=(S.ms[p.i]||0)|1<<j;S.st.ms++;addGems(6);addXp(25);passXp(20);ev.push(['star',p.i,j])}})}
   eachUnit(u=>{if(u.ten&&u.ten.mate)u.ten.mate.age+=dt});
@@ -178,8 +178,9 @@ function lifeTick(dt,r){cgen++;
  if(on('pets')&&((S.prIn-=dt)<=0||!S.pr.length&&S.prIn<600))rollPets(r);
  if(on('live'))liveSync();
  const g=S.gr;if(g.cd>0)g.cd-=dt;if(on('rival')&&!g.d[5]){if(g.ct&&!DU&&(g.ct.t-=dt)<=0){g.d[g.ct.d]=0;ev.push(['lost',g.ct.d]);g.ct=null}
-  if((g.at-=dt)<=0){const held=g.d.map((x,i)=>x&&i<5?i:-1).filter(i=>i>=0);g.at=330+r()*260;if(held.length&&!g.ct&&r()<.45){g.ct={d:pickOf(held,r),t:900};ev.push(['contest',g.ct.d])}else if(!S.inbox.some(m=>m.g)){const m=grabbMove(r);if(m){S.inbox.push(m);ev.push(['event'])}}}}
+  if((g.at-=dt/(1+.1*sl('law')))<=0){const held=g.d.map((x,i)=>x&&i<5?i:-1).filter(i=>i>=0);g.at=330+r()*260;if(held.length&&!g.ct&&r()<.45){g.ct={d:pickOf(held,r),t:900};ev.push(['contest',g.ct.d])}else if(!S.inbox.some(m=>m.g)){const m=grabbMove(r);if(m){S.inbox.push(m);ev.push(['event'])}}}}
  if(on('cases')&&!S.cs&&(S.csIn-=dt)<=0){if(newCase(r))ev.push(['case']);else S.csIn=60}
+ tradeTick(dt,r);
  if(liveFx('auc'))S.auIn=Math.max(0,S.auIn-dt*2)}
 function lifeAway(sec){cgen++;const s=Math.min(sec,14400);for(const p of owned())for(const q of pairs(p)){const x=S.bonds[bkey(q.a.id,q.b.id)];if(x){const c=compat(q.a,q.b,q.j-q.i===1,1+facFx(p).tol);const d=(x[1]&1&&c<.1?.1:c)*.2*s*.12*(q.j-q.i===1?1:.45);x[0]=d>0?Math.max(x[0],Math.min(90,x[0]+d)):Math.min(x[0],Math.max(-80,x[0]+d))}}eachUnit(u=>{if(u.ten&&u.ten.mate)u.ten.mate.age+=s*.2});S.prIn-=sec;for(const q of S.pets){q.t=Math.max(0,q.t-sec);if(q.at)q.x+=Math.min(8,sec/2400)}S.csIn=Math.max(5,S.csIn-sec*.5);cgen++}
 /* ---- saves: anything odd is dropped, and tenants from older saves get an id ---- */
