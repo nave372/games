@@ -12,7 +12,7 @@ function flatBuy(p,k,mode=1){const u=p.units[k],i=bestItem(p,u),l=u.f[i],m=nextM
 /* every flat's best buy, quickest to pay for itself first */
 function topBuys(mode=1){gCache=G();const o=[];eachUnit((u,p,k)=>{if(u.open&&u.ten)o.push(flatBuy(p,k,mode))});return o.sort((a,b)=>a.pb-b.pb)}
 /* flats worth a visit: you can afford it, and it's close to the best value anywhere */
-function hotFlats(){const l=topBuys().filter(q=>q.c<=S.cash&&isFinite(q.pb));return l.filter(q=>q.pb<=l[0].pb*1.6)}
+const canBuys=()=>topBuys().filter(q=>q.c<=S.cash&&isFinite(q.pb)),hotOf=l=>l.filter(q=>q.pb<=l[0].pb*1.6),hotFlats=()=>hotOf(canBuys());
 /* bring a set of flats up towards some levels, best value first, without going over a budget */
 const NOCAP=[1e9,1e9,1e9,1e9,1e9,1e9];
 function raiseTo(ts,budget){gCache=G();let left=Math.min(budget,S.cash),n=0;const s0=S.cash,l=[];
@@ -32,11 +32,13 @@ function sellInfo(){const can=canSell(),now=keyGain(),inc=plainInc(),need=Math.m
  return{can,now,t,hr:S.run+inc*3600>=needRun()?Math.max(now,hr):now,avg,say:!can?'no':t<=600?'wait':avg?(t>avg?'go':'stay'):t>2700?'go':'eh'}}
 /* what's still sitting there */
 const waiting=()=>({jobs:S.quests.filter(q=>q.p>=q.n).length,goals:GOALS.filter(goalOk).length,pass:on('pass')?Math.max(0,passTier()-S.pass.f)+(S.pass.prem?Math.max(0,passTier()-S.pass.p):0):0,live:on('live')&&liveReady()?1:0,door:S.inbox.length,cs:S.cs?1:0,auc:on('auction')&&!S.auIn?1:0});
-function claimAll(){const o=[];for(let z=0;z<30;z++){const j=S.quests.findIndex(q=>q.p>=q.n);if(j<0)break;const r=claimQuest(j);o.push(['cash',r.cash],['gems',r.gems])}
+function claimRound(){const o=[];for(let z=0;z<30;z++){const j=S.quests.findIndex(q=>q.p>=q.n);if(j<0)break;const r=claimQuest(j);o.push(['cash',r.cash],['gems',r.gems])}
  for(let z=0;z<400;z++){const g=GOALS.find(goalOk),x=g&&claimGoal(g.id);if(!x)break;o.push(['gems',x])}
  if(on('pass'))for(const pr of[0,1])for(let z=0;z<40;z++){const r=claimPass(S.pass[pr?'p':'f'],pr);if(!r)break;o.push(r)}
  if(on('live'))for(let z=0;z<60&&liveReady();z++)o.push(claimLive());
  return o}
+/* one prize can finish off another job, so go round again until there's nothing left */
+function claimAll(){const o=[];for(let z=0;z<8;z++){const l=claimRound();if(!l.length)break;o.push(...l)}return o}
 /* ---- building it back ---- */
 /* what the last city looked like, kept so the next one can be put back the same way */
 const snap=()=>({p:S.props.map(p=>p&&{u:p.units.map(u=>u.open?{f:[...u.f],wp:u.wp,th:u.th}:0),pt:p.pt,ground:p.fac.ground,roof:p.fac.roof}),st:{...S.staff}});

@@ -3,10 +3,10 @@ const span=s=>!isFinite(s)||s>=864e4?'ages':s<1?'a second':when(s);
 const etaC=x=>{const i=plainInc();return x<=S.cash?0:i>0?(x-S.cash)/i:Infinity};
 const payT=(p,u,i,n)=>{const x=itemCost(p,u.f[i],i,n,u),e=etaC(x);return e>0?`Yours in ${span(e)}`:u.ten?`Pays back in ${span(upPay(p,u,i,n))}`:'Nobody’s paying rent yet'};
 /* flats worth a visit, worked out a couple of times a second */
-let hotT=0,hotL=[],hotS=null;
-const hots=()=>{const n=performance.now();if(n-hotT>450||hotS!==S){hotT=n;hotS=S;hotL=S.tut>=9?hotFlats():[]}return hotL};
+let hotT=0,hotL=[],buyL=[],hotS=null;
+const hots=()=>{const n=performance.now();if(n-hotT>450||hotS!==S){hotT=n;hotS=S;buyL=S.tut>=9?canBuys():[];hotL=hotOf(buyL)}return hotL};
 const isHot=(p,k)=>!!S.arr&&hots().some(q=>q.p===p&&q.k===k),hotIn=p=>!!S.arr&&hots().some(q=>q.p===p);
-const nextHot=()=>hots().find(q=>!(q.p===S.cur&&q.k===H.sheetK()));
+const nextHot=()=>(hots(),buyL).find(q=>!(q.p===S.cur&&q.k===H.sheetK()));
 const tbq=x=>{const[p,k,i,n]=x.split('_').map(Number),P0=S.props[p],u=P0&&P0.units[k];return u&&u.open?{P0,u,i,n,c:itemCost(P0,u.f[i],i,n,u)}:null};
 Object.assign(TX,{pb:i=>{const u=shU();return u?payT(cu(),u,+i,buyN(u,+i)):''},tbp:x=>{const q=tbq(x);return q?payT(q.P0,q.u,q.i,q.n):''},tbc:x=>{const q=tbq(x);return q?money(q.c):''},nf:()=>{const q=nextHot();return q?`${PROPS[q.p].n}, flat ${q.k+1}`:'Nothing to buy yet'},
  pri2:i=>{const e=etaC(propCost(+i));return e>0?`About ${span(e)} away at today’s rent`:'You can afford it'},

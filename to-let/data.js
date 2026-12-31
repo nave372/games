@@ -37,7 +37,7 @@ const TRAITS=[
  {id:'mag',n:'Magpie',d:'Leaves you a gem now and then',nz:0,gem:1,w:1,says:'I pick things up here and there.',tell:'Pockets jingle when they walk.'}];
 const FN='Ada Ben Carla Dev Elsa Finn Greta Hugo Imani Jonas Kira Leo Mina Niall Olga Priya Quinn Rosa Sami Tess Uma Viktor Wren Xavi Yara Zane Aoife Bola Cian Dina Emeka Freya Gus Hana Ivo Jade Kofi Lena Marco Noor Otis Petra Ravi Saoirse Tomas Una Vera Will Yusuf Zara'.split(' ');
 const LN='Abbott Birch Costa Doyle Ellis Farah Grant Hale Ito Jansen Keane Lopez Marsh Nolan Okafor Pike Reyes Sato Tully Umar Vance Walsh Yates Zeller Bloom Crisp Dunne Frost Gill Hart Idowu Kerr Lind Moss Nash Orr Pratt Rowe Sharma Teller'.split(' ');
-const JOBS=['Bus driver','Nurse','Barista','Teacher','Plumber','Student','Accountant','Florist','Chef','Coder','Librarian','Postie','Dentist','Baker','Welder','Vet','Actor','Tailor','Pilot','Lawyer','Gardener','DJ','Surgeon','Diver','Judge','Mime','Clown','Beekeeper','Astronomer','Locksmith'];
+const JOBS=['Bus driver','Nurse','Barista','Teacher','Plumber','PhD student','Accountant','Florist','Chef','Coder','Librarian','Postie','Dentist','Baker','Welder','Vet','Actor','Tailor','Pilot','Lawyer','Gardener','DJ','Surgeon','Diver','Judge','Mime','Clown','Beekeeper','Astronomer','Locksmith'];
 const ISS=[
  {id:'leak',n:'Leaky pipe',g:'hold',d:'Water’s coming through the ceiling.'},{id:'mice',n:'Mice',g:'whack',d:'They’ve organised.'},
  {id:'boiler',n:'Boiler’s out',g:'needle',d:'It’s making the noise again.'},{id:'fuse',n:'Blown fuse',g:'needle',d:'Everything went pop.'},

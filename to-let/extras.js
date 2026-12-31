@@ -89,7 +89,7 @@ function roofClub(o,y,t){const l=o.l,n=l.length,x0=195-(n-1)*20;const pos=i=>x0+
  if(o.h==='cooking')at(195,y-8,()=>{R(-17,-22,34,11,3,'#3a3440');R(-14,-24,28,3,1,'#e2475f');L([-11,-11,-14,0],'#5a5468',2);L([11,-11,14,0],'#5a5468',2);for(let i=0;i<3;i++){const z=(t*.5+i*.33)%1;c.globalAlpha=.5*(1-z);C(-7+i*7+Math.sin(z*5)*4,-28-z*26,3+z*5,'#fff');c.globalAlpha=1}});
  if(o.h==='sport'){const k=(t*.9)%2,q=k<1?k:2-k;at(171+q*48,y-14-Math.sin(q*Math.PI)*30,()=>GL.sport(),.8,t*4)}
  if(o.h==='crafts')at(195,y-8,()=>{L([-10,0,-2,-38],'#a8683a',2);L([10,0,2,-38],'#a8683a',2);R(-13,-36,26,23,1,'#fff');C(3,-28,5,'#ffc93d');P([-13,-13,-13,-20,-4,-26,4,-18,13,-23,13,-13],'#3fa7a0')})}
-function mateLive(u,y,t,fr,a){const M=u.ten.mate;M.h=u.ten.h;const U={ten:M,f:u.f,iss:null,av:a?going(a):'mid',mt:1};drawActor(U,y,t+2.3,fr)}
+function mateLive(u,y,t,fr,a,M){M.h=u.ten.h;const U={ten:M,f:u.f,iss:null,hs:folk(u.ten),mt:M===u.ten.mate2?2:1};drawActor(U,y,t+(U.mt>1?4.9:2.3),fr)}
 function kidLive(u,y,t){if(nightK()>.75)return;const s=Math.sin(t*.33+u.ten.id)*118,v=Math.cos(t*.33+u.ten.id);person(u.ten.kid.look,190+s,y+157,.58,{t:t*1.4,mood:2,walk:Math.abs(v)>.25,dir:v>0?1:-1,wave:Math.abs(v)<=.25})}
 /* ---- on the pavement ---- */
 function liveProp(id,x,y,t){at(x,y,()=>{const stall=(f,g,s)=>{R(-34,-34,3,34,0,'#8a5a34');R(31,-34,3,34,0,'#8a5a34');R(-36,-17,72,17,2,'#a8683a');R(-38,-20,76,5,2,'#c98a5a');for(let i=0;i<6;i++)D(`M${-39+i*13} -47h13v12q-6.5 6-13 0z`,i%2?'#fff':f);if(s)s()};
