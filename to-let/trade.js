@@ -12,7 +12,7 @@ const TRADE=[
 const TMILE=[10,25,50,75,100],TMAX=120;
 Object.assign(FEAT,{shops:11});
 STAFF.push(
- {id:'desk',n:'Receptionist',who:'Blessing',d:l=>`Lets an empty flat every ${deskT(l)} seconds. Leaves characters for you`,c:8e3,g:7,m:10,lv:7,look:{sk:5,hr:'braid',hc:'#1d1512',top:'#e27aa0',leg:'#22304f',spec:'round'}},
+ {id:'desk',n:'Receptionist',who:'Blessing',d:l=>`Lets an empty flat every ${deskT(l)} seconds. ${S&&S.wl.o?'Has a list of who you’re after':'Leaves characters for you'}`,c:8e3,g:7,m:10,lv:7,look:{sk:5,hr:'braid',hc:'#1d1512',top:'#e27aa0',leg:'#22304f',spec:'round'}},
  {id:'soc',n:'Social secretary',who:'Marguerite',d:l=>`People get on ${l*12}% faster, and she patches up a feud every ${Math.round(socT(l)/6)/10} minutes`,c:9e4,g:9,m:10,lv:8,look:{sk:1,hr:'curly',hc:'#c9572a',top:'#8a5fbf',leg:'#4a4460',scarf:'#ffc93d'}},
  {id:'walk',n:'Dog walker',who:'Bo',d:l=>`Fusses a pet every ${walkT(l)} seconds`,c:2e5,g:8,m:10,lv:9,look:{sk:3,hr:'short',hc:'#3a2418',top:'#3fa06a',leg:'#5a4632',hat:'cap'}},
  {id:'area',n:'Area manager',who:'Dolores',d:l=>`Your shops run ${l*6}% faster`,c:2e6,g:10,m:12,lv:13,look:{sk:2,hr:'bun',hc:'#1d1512',top:'#e8a81c',leg:'#22304f',scarf:'#22304f'}},
@@ -30,7 +30,9 @@ const CHAL=[
  {id:'blank',n:'Blank slate',d:'Your golden key perks are switched off.',r:'25% more golden keys'},
  {id:'shut',n:'Shutters down',d:'The high street’s closed.',r:'Shops take 50% more'}];
 const chOn=id=>S.ch.on===id,chDone=id=>S.ch.done[id]?1:0;
-const freshTrade=()=>({shops:{},pki:0,rush:null,rushIn:300,ch:{on:null,done:{}},fm:{on:{},sh:1,c:{}},dk:0,dkIn:20,socIn:60,walkIn:20});
+/* who you're after. s fewest stars, q quiet, c no trouble, j suits a shop, h hold out for it, o the receptionist can have the story characters too */
+const WISH0={s:0,q:0,c:0,j:0,h:0,o:0};
+const freshTrade=()=>({shops:{},pki:0,rush:null,rushIn:300,ch:{on:null,done:{}},fm:{on:{},sh:1,c:{}},dk:0,dkIn:20,socIn:60,walkIn:20,wl:{...WISH0}});
 /* ---- who's who, by id, flatmates included ---- */
 let whG=0,whS=null,whM={};
 const whoIs=id=>{if(whG!==cgen||whS!==S){whG=cgen;whS=S;whM={};eachUnit((u,p,k)=>{for(const q of folk(u.ten))whM[q.id]={q,t:u.ten,u,p,k}})}return id&&whM[id]||null};
@@ -75,13 +77,32 @@ const rushPay=(id,k)=>{const x=tdef(id);return Math.max(reward(2),shopPay(x)/x.r
 function rushEnd(k,n){const q=S.rush;if(!q)return null;S.rush=null;S.rushIn=260+rnd()*260;S.st.srv+=n;S.st.rush++;quest('rush',1);quest('srv',n);const x=rushPay(q.id,k),r=[['cash',x]];earn(x);addXp(8+10*k);passXp(12);if(k>=.95)r.push(['gems',addGems(3)]);const w=whoIs(S.shops[q.id]&&S.shops[q.id].m);if(w)addMod(w.t,'You helped with the rush',6,400);return{r,id:q.id}}
 /* ---- the receptionist ---- */
 let vwU=null;
-function deskPick(p,k,mode){const u=p.units[k],o=u.ten;let b=-1,bs=-1e9;u.apps.forEach((a,j)=>{u.ten=a;cgen++;const h=moodT(p,k);let s=rentOf(p,u,h);if(mode){s=h;for(const z of[k-1,k+1])if(p.units[z]&&p.units[z].ten)s+=moodT(p,z);for(const q of p.units)if(q.ten&&q!==u)s+=compat(a,q.ten,false)*12}if(s>bs){bs=s;b=j}});u.ten=o;cgen++;return b}
+/* the fewest wishes missed, then whoever pays most or fits in best */
+function deskPick(p,k,mode){const u=p.units[k],o=u.ten,ms=u.apps.map(misses);let b=-1,bs=-1e9,bm=9;u.apps.forEach((a,j)=>{u.ten=a;cgen++;const h=moodT(p,k);let s=rentOf(p,u,h);if(mode){s=h;for(const z of[k-1,k+1])if(p.units[z]&&p.units[z].ten)s+=moodT(p,z);for(const q of p.units)if(q.ten&&q!==u)s+=compat(a,q.ten,false)*12}if(ms[j]<bm||ms[j]===bm&&s>bs){bm=ms[j];bs=s;b=j}});u.ten=o;cgen++;return b}
+const noisy=t=>t.nz>1,costly=t=>(t.brk||1)>1||(t.rent||0)<0;
+/* shops with nobody in them who's into the right thing, and whether this person would do better */
+const jobsGoing=()=>shopsOpen()?ownShops().filter(x=>{const w=whoIs(S.shops[x.id].m);return!w||suits(x,w.q)<2}):[];
+const jobFor=a=>jobsGoing().find(x=>x.hob===a.hob&&mgrM(x,{q:a})>mgrM(x,whoIs(S.shops[x.id].m)));
+function wants(){const w=S.wl,l=[];if(w.s)l.push(a=>a.st>=w.s);if(w.q)l.push(a=>!noisy(trait(a.tr)));if(w.c)l.push(a=>!costly(trait(a.tr)));if(w.j&&jobsGoing().length)l.push(a=>!!jobFor(a));return l}
+const misses=a=>wants().filter(f=>!f(a)).length;
+/* the chance that one person through the door would do, and that one of three would */
+function wishOdds(pi){const w=S.wl,sw=starW(pi),all=l=>l.reduce((a,b)=>a+b,0),n=w.j?jobsGoing().length:0;return(w.s?all(sw.slice(w.s-1))/all(sw):1)*all(TRAITS.filter(t=>!(w.q&&noisy(t)||w.c&&costly(t))).map(t=>t.w))/all(TRAITS.map(t=>t.w))*(n?n/HOB.length:1)}
+const tryOdds=pi=>1-(1-wishOdds(pi))**3;
+/* moving in, and straight into the job if that's what you were after */
+function settle(p,u,j){const a=u.apps&&u.apps[j],x=a&&S.wl.j?jobFor(a):null;if(!a||!moveIn(p,u,j))return null;if(x)setMgr(x.id,a.id);return{a,x}}
+/* her turn: one flat let, and if she's holding out, anybody who won't do goes home and three more come */
+function deskTurn(r){let done=0;eachUnit((u,p,k)=>{if(!u.open||u.ten||!u.apps||u===vwU||!S.wl.o&&u.apps.some(a=>a.sp)||done&&!S.wl.h)return;const j=deskPick(p,k,S.dk);if(S.wl.h&&misses(u.apps[j])){u.no=(u.no||0)+1;makeApps(p,u,r,!S.wl.o);return}if(done)return;done=1;const o=settle(p,u,j);if(o)ev.push(['desk',p.i,k,o.a.n,o.x?o.x.id:0])})}
+/* paying to keep looking. Stops at somebody who fits, or a character you've never met, unless you've just passed them over. Free if they're already stood there */
+const SEEK=10,turned=new Set();
+function seek(p,k,r=rnd){const u=p.units[k];if(!u||!u.apps||u.ten||!wants().length)return null;for(const a of u.apps)if(a.sp)turned.add(a.sp);let n=0;for(;;){const j=deskPick(p,k,S.dk);if(!misses(u.apps[j])){u.apps[j].ref=1;return{n,j}}
+ if(n){const c=u.apps.findIndex(a=>a.sp&&!turned.has(a.sp)&&!S.sp[a.sp].ch&&!a.ht&&!S.sp[a.sp].hx);if(c>=0)return{n,j:c,neu:1}}
+ if(n>=SEEK||S.gems<5)return{n,j:-1,dry:S.gems<5};S.gems-=5;n++;makeApps(p,u,r)}}
 /* ---- once a second ---- */
 function tradeTick(dt,r){const li=rentInc();if(li>S.pki)S.pki=li;
  if(shopsOpen()){const v=trSpd()*dt;for(const x of ownShops()){const s=S.shops[x.id];if(s.m&&!whoIs(s.m)){s.m=0;cgen++;ev.push(['quit',x.id])}
    if(s.m){if(s.r)takeTill(x.id);if(s.t<=0)s.t=x.run;s.t-=v;let z=0;while(s.t<=0&&z++<30){earn(shopPay(x));S.st.run++;addXp(1);s.t+=x.run;ev.push(['till',x.id])}}else if(s.t>0){s.t-=v;if(s.t<=0){s.t=0;s.r=1;ev.push(['ready',x.id])}}}
   if(S.rush){if((S.rush.t-=dt)<=0||!S.shops[S.rush.id]){S.rush=null;S.rushIn=200+r()*200}}else if((S.rushIn-=dt)<=0){const l=ownShops().filter(x=>whoIs(S.shops[x.id].m));if(l.length){S.rush={id:pickOf(l,r).id,t:240};ev.push(['rush',S.rush.id])}else S.rushIn=60}}
- if(sl('desk')&&(S.dkIn-=dt)<=0){S.dkIn=deskT(sl('desk'));let f=null;eachUnit((u,p,k)=>{if(!f&&u.open&&!u.ten&&u.apps&&u!==vwU&&!u.apps.some(a=>a.sp))f=[p,u,k]});if(f){const a=moveIn(f[0],f[1],deskPick(f[0],f[2],S.dk));if(a)ev.push(['desk',f[0].i,f[2],a.n])}}
+ if(sl('desk')&&(S.dkIn-=dt)<=0){S.dkIn=deskT(sl('desk'));deskTurn(r)}
  if(sl('soc')&&(S.socIn-=dt)<=0){S.socIn=socT(sl('soc'));let w=null;for(const p of owned())for(const q of pairs(p))if(q.v<=-40&&(!w||q.v<w.v))w=q;if(w){const z=S.bonds[bkey(w.a.id,w.b.id)];if(z){z[0]=Math.min(0,z[0]+45);if(z[0]>-12)z[1]&=~4;cgen++;ev.push(['soc',duo(w.a),duo(w.b)])}}}
  if(sl('walk')&&(S.walkIn-=dt)<=0){S.walkIn=walkT(sl('walk'));const q=S.pets.find(q=>!(q.t>0));if(q)fuss(q)}
  foreTick(dt)}
@@ -104,4 +125,4 @@ function cleanTrade(r){if(!r)return r;const fin=Number.isFinite,ob=x=>x&&typeof 
  const o={};for(const x of TRADE){const s=ob(r.shops)[x.id];if(!s||!fin(s.l)||s.l<1)break;o[x.id]={l:clamp(s.l|0,1,TMAX),m:ids.has(s.m)?s.m:0,t:fin(s.t)?clamp(s.t,0,x.run):0,r:s.r?1:0}}
  const seen=new Set();for(const k in o){if(o[k].m&&seen.has(o[k].m))o[k].m=0;seen.add(o[k].m)}r.shops=o;
  r.rush=r.rush&&o[r.rush.id]&&fin(r.rush.t)?{id:r.rush.id,t:r.rush.t}:null;const c0=ob(r.ch);r.ch={on:CHAL.some(q=>q.id===c0.on)?c0.on:null,done:Object.fromEntries(CHAL.filter(q=>ob(c0.done)[q.id]).map(q=>[q.id,1]))};
- const f=ob(r.fm);r.fm={on:Object.fromEntries(PROPS.map((_,i)=>i).filter(i=>ob(f.on)[i]).map(i=>[i,1])),sh:clamp(f.sh==null?1:f.sh|0,0,2),c:Object.fromEntries(PROPS.map((_,i)=>[i,+ob(f.c)[i]]).filter(q=>fin(q[1])&&q[1]>0))};r.dk=r.dk?1:0;return r}
+ const f=ob(r.fm);r.fm={on:Object.fromEntries(PROPS.map((_,i)=>i).filter(i=>ob(f.on)[i]).map(i=>[i,1])),sh:clamp(f.sh==null?1:f.sh|0,0,2),c:Object.fromEntries(PROPS.map((_,i)=>[i,+ob(f.c)[i]]).filter(q=>fin(q[1])&&q[1]>0))};r.dk=r.dk?1:0;const w=ob(r.wl);r.wl={s:[3,4,5].includes(w.s)?w.s:0};for(const k of['q','c','j','h','o'])r.wl[k]=w[k]?1:0;return r}

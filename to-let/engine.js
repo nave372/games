@@ -72,18 +72,20 @@ const addMod=(t,n,v,s)=>{t.mods=t.mods.filter(m=>m.n!==n);t.mods.push({n,v,t:s})
 /* tenants */
 const HAIRS=['short','bob','bun','curly','afro','dread','slick','wild','long','bald','perm','pony'],HCOL=['#1d1512','#3a2418','#6b4226','#a8642a','#d8a24a','#c9572a','#c9c6d6','#e2475f','#3f8fd6'],TCOL=['#d9472b','#2f78c4','#3fa06a','#f2b632','#8a5fbf','#e27aa0','#22304f','#3fa7a0','#f0f0ea','#5f6772'],LCOL=['#22304f','#2b2b3a','#5a4632','#4a4460','#3a4048'];
 const randLook=(r=rnd)=>{const o={sk:Math.floor(r()*7),hr:pickOf(HAIRS,r),hc:pickOf(HCOL,r),top:pickOf(TCOL,r),leg:pickOf(LCOL,r)};if(r()<.22)o.spec=r()<.75?'round':'shades';if(r()<.14)o.beard=o.hc;if(r()<.1)o.hat=pickOf(['flat','cap','sun'],r);if(r()<.1)o.scarf=pickOf(TCOL,r);return o};
-function starRoll(pi,r=rnd){const q=clamp(S.rep/130+S.lvl*.006+pi*.05+.07*pk('app'),0,1.2),w=[Math.max(2,62-75*q),32,8+34*q,30*q*q,14*q**3+(pk('app')?1:0)];let x=r()*w.reduce((a,b)=>a+b),i=0;while(x>w[i]&&i<4)x-=w[i++];return i+1}
+const starW=pi=>{const q=clamp(S.rep/130+S.lvl*.006+pi*.05+.07*pk('app'),0,1.2);return[Math.max(2,62-75*q),32,8+34*q,30*q*q,14*q**3+(pk('app')?1:0)]};
+function starRoll(pi,r=rnd){const w=starW(pi);let x=r()*w.reduce((a,b)=>a+b),i=0;while(x>w[i]&&i<4)x-=w[i++];return i+1}
 const housed=id=>{let f=false;eachUnit(u=>{if(u.ten&&u.ten.sp===id)f=true;if(u.apps&&u.apps.some(a=>a.sp===id))f=true});return f};
 function specTen(s){const m=S.sp[s.id]||(S.sp[s.id]={ht:0,hx:0,ch:0});return{n:s.n,job:s.job,tr:s.tr,lv:[...s.lv],hob:s.hob,st:s.st,look:s.look,h:60,ht:m.ht,hx:m.hx,rl:1,mods:[],sp:s.id,low:0}}
 function newPerson(pi,r=rnd,skip){let tr,x=r()*TRAITS.reduce((a,t)=>a+t.w,0);for(tr of TRAITS){x-=tr.w;if(x<=0)break}
  const a=Math.floor(r()*6),b=(a+1+Math.floor(r()*5))%6;return{n:pickOf(freeNames(skip),r)+' '+pickOf(LN,r),job:pickOf(JOBS,r),tr:tr.id,lv:[ITEMS[a].id,ITEMS[b].id],hob:pickOf(HOB,r),st:starRoll(pi,r),look:randLook(r),h:60,ht:0,hx:0,rl:1,mods:[],sp:null,low:0}}
-function makeApps(p,u,r=rnd){const out=[];while(out.length<3)out.push(newPerson(p.i,r,out));
+/* plain leaves the story characters out */
+function makeApps(p,u,r=rnd,plain){const out=[];while(out.length<3)out.push(newPerson(p.i,r,out));
  if(u.star){out[0].st=5;u.star=0}
- const sp=SPEC.filter(s=>s.req<=S.lvl&&!housed(s.id)),neu=sp.filter(s=>!S.sp[s.id]);
+ const sp=plain?[]:SPEC.filter(s=>s.req<=S.lvl&&!housed(s.id)),neu=sp.filter(s=>!S.sp[s.id]);
  if(sp.length&&(neu.length?r()<.6:r()<.45))out[1+Math.floor(r()*2)]=specTen(pickOf(neu.length?neu:sp,r));
  return u.apps=out}
-function moveIn(p,u,j){const a=u.apps&&u.apps[j];if(!a)return null;u.apps=null;u.ten=a;a.ref=undefined;a.id=S.nid++;a.mate=null;a.mate2=null;a.kid=null;seenT(a);cgen++;u.due=0;S.st.mv++;quest('mv',1);addXp(8);passXp(10);addMod(a,'New home',10,240);return a}
-function moveOut(u){const t=u.ten;if(!t)return;forget(t);if(t.sp)Object.assign(S.sp[t.sp],{ht:t.ht,hx:t.hx});u.ten=null;u.apps=null;u.appIn=10;u.iss=null}
+function moveIn(p,u,j){const a=u.apps&&u.apps[j];if(!a)return null;u.apps=null;u.no=0;u.ten=a;a.ref=undefined;a.id=S.nid++;a.mate=null;a.mate2=null;a.kid=null;seenT(a);cgen++;u.due=0;S.st.mv++;quest('mv',1);addXp(8);passXp(10);addMod(a,'New home',10,240);return a}
+function moveOut(u){const t=u.ten;if(!t)return;forget(t);if(t.sp)Object.assign(S.sp[t.sp],{ht:t.ht,hx:t.hx});u.ten=null;u.apps=null;u.no=0;u.appIn=10;u.iss=null}
 const heartNeed=h=>Math.round(60*1.85**h);
 const HMAX=10;
 const refCost=pi=>Math.max(8,income()*8);
@@ -150,7 +152,7 @@ const keyM=()=>chDone('blank')?1.25:1,keyGain=()=>canSell()?Math.floor((10+6*S.c
 const perkCost=p=>Math.ceil(p.c*p.g**pkL(p.id));
 function buyPerk(id){const p=PERKS.find(p=>p.id===id),c=perkCost(p);if(pkL(id)>=p.m||S.keys<c)return false;S.keys-=c;S.perk[id]=pkL(id)+1;return true}
 function sellUp(ch=null){const g=keyGain();if(!g)return 0;const rb=snap(),hist=[...S.hist,[S.city,S.tk?Math.round(S.tc):0,g]].slice(-12);eachUnit(u=>moveOut(u));const k=S;S=Object.assign(fresh(),{cash:25*TUNE.cm**(k.city+1)});
- for(const x of['gems','xp','lvl','life','perk','soul','sp','tre','goal','st','pass','daily','own','fake','wps','mute','music','buzz','seen','boost','me','nm','mine','nid','star','sh','pets','pr','prIn','th','bk','le','nv','ph','bm','arr'])S[x]=k[x];S.rb=rb;S.hist=hist;S.shops=k.shops;for(const z in S.shops)Object.assign(S.shops[z],{m:0,t:0,r:0});S.ch={on:CHAL.some(q=>q.id===ch)&&!k.ch.done[ch]&&ch!==k.ch.on?ch:null,done:{...k.ch.done,...(k.ch.on?{[k.ch.on]:1}:{})}};S.fm.sh=k.fm.sh;S.dk=k.dk;S.gr.pl=k.gr.pl;for(const q of S.pets)q.at=null;cgen++;
+ for(const x of['gems','xp','lvl','life','perk','soul','sp','tre','goal','st','pass','daily','own','fake','wps','mute','music','buzz','seen','boost','me','nm','mine','nid','star','sh','pets','pr','prIn','th','bk','le','nv','ph','bm','arr'])S[x]=k[x];S.rb=rb;S.hist=hist;S.shops=k.shops;for(const z in S.shops)Object.assign(S.shops[z],{m:0,t:0,r:0});S.ch={on:CHAL.some(q=>q.id===ch)&&!k.ch.done[ch]&&ch!==k.ch.on?ch:null,done:{...k.ch.done,...(k.ch.on?{[k.ch.on]:1}:{})}};S.fm.sh=k.fm.sh;S.dk=k.dk;S.wl=k.wl;S.gr.pl=k.gr.pl;for(const q of S.pets)q.at=null;cgen++;
  S.keys=k.keys+g;S.keysAll=k.keysAll+g;S.city=k.city+1;S.rep=Math.max(15,k.rep*.6);S.tut=99;S.inbox=[];if(pk('agent')&&!chOn('solo'))S.staff.agent=pk('agent');if(pk('care')&&!chOn('solo'))S.staff.care=2*pk('care');
  if(pk('start')){const l=1+10*pk('start');S.props[0].units.forEach(u=>u.f=u.f.map(()=>l))}
  looks(S.props[0],0);
