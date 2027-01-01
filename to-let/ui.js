@@ -20,6 +20,7 @@ const I={
  gavel:svg('<path d="M3 19h12v3H3z" fill="#5a3a26"/><path d="M9.500 9.500l3-3 10 9.500-2.500 2.500z" fill="#c98a4a"/><path d="M3.500 9L10 2.500l5.500 5.500L9 14.500z" fill="#a8683a"/><path d="M2.500 8.500l2-2 6 6-2 2zM9 2.500l2-2 6 6-2 2z" fill="#ffc93d"/>'),
  gift:svg('<path d="M3 11h18v11H3z" fill="#2f7bf0"/><path d="M1.500 7h21v5h-21z" fill="#5a9bff"/><path d="M10 7h4v15h-4z" fill="#ffc93d"/><path d="M12 7Q4 7 6 3t6 4q4-8 6-4t-6 4z" fill="none" stroke="#ffc93d" stroke-width="2.200"/>'),
  tre:svg('<path d="M2 10q0-6 6-6h8q6 0 6 6v3H2z" fill="#a8683a"/><path d="M2 13h20v8H2z" fill="#8a5230"/><path d="M2 11.500h20v3H2z" fill="#ffc93d"/><path d="M10 10h4v6h-4z" fill="#ffdf7a"/><circle cx="12" cy="13" r="1.200" fill="#7a5210"/>'),
+ tick:svg('<circle cx="12" cy="12" r="10" fill="#25a35a"/><path d="M7 12.500l3.500 3.500L17 8.500" fill="none" stroke="#fff" stroke-width="2.600" stroke-linecap="round" stroke-linejoin="round"/>'),
  lock:svg('<path d="M5 10h14v11H5z" fill="#8d93a8"/><path d="M8 10V7q0-4 4-4t4 4v3" fill="none" stroke="#8d93a8" stroke-width="2.500"/>'),wrench:svg('<path d="M21 6l-4 4-3-3 4-4q-5-2-8 1-2.500 2.500-1.500 6L2 16.500Q1 19 3 21t4.500 1l6.500-6.500q3.500 1 6-1.500 3-3 1-8z" fill="#e2475f"/>'),
  up:svg('<path d="M12 3l9 9h-5v9H8v-9H3z" fill="#25a35a"/>'),swap:svg('<path d="M4 8h13l-4-4 2-2 7 7.500-7 7-2-2 4-3.500H4zM20 19H9" fill="#66718c"/>')};
 for(const k in I)I[k]=I[k].replace(/(\d*\.\d*?[1-9])0+(?=\D)/g,'$1').replace(/(\d)\.0+(?=\D)/g,'$1');
