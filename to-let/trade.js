@@ -95,7 +95,7 @@ const tryOdds=pi=>1-(1-wishOdds(pi))**3;
 /* moving in, and straight into the job if that's what you were after */
 function settle(p,u,j){const a=u.apps&&u.apps[j],x=a&&S.wl.j?jobFor(a):null;if(!a||!moveIn(p,u,j))return null;if(x)setMgr(x.id,a.id);return{a,x}}
 /* her turn: one flat let, and if she's holding out, anybody who won't do goes home and three more come */
-function deskTurn(r){let done=0;eachUnit((u,p,k)=>{if(!u.open||u.ten||!u.apps||u===vwU||!S.wl.o&&u.apps.some(a=>a.sp)||done&&!S.wl.h)return;const j=deskPick(p,k,S.dk);if(S.wl.h&&misses(u.apps[j])){u.no=(u.no||0)+1;makeApps(p,u,r,!S.wl.o);return}if(done)return;done=1;const o=settle(p,u,j);if(o)ev.push(['desk',p.i,k,o.a.n,o.x?o.x.id:0])})}
+function deskTurn(r){let done=0;eachUnit((u,p,k)=>{if(!u.open||u.ten||!u.apps||u===vwU||!S.wl.o&&u.apps.some(a=>a.sp)&&!(mc('let')&&u.apps.wt>120)||done&&!S.wl.h)return;const j=deskPick(p,k,S.dk);if(S.wl.h&&misses(u.apps[j])){u.no=(u.no||0)+1;makeApps(p,u,r,!S.wl.o);return}if(done)return;done=1;const o=settle(p,u,j);if(o)ev.push(['desk',p.i,k,o.a.n,o.x?o.x.id:0])})}
 /* paying to keep looking. Stops at somebody who fits, or a character you've never met, unless you've just passed them over. Free if they're already stood there */
 const SEEK=10,turned=new Set();
 function seek(p,k,r=rnd){const u=p.units[k];if(!u||!u.apps||u.ten||!wants().length)return null;for(const a of u.apps)if(a.sp)turned.add(a.sp);let n=0;for(;;){const j=deskPick(p,k,S.dk);if(!misses(u.apps[j])){u.apps[j].ref=1;return{n,j}}

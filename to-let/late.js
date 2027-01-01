@@ -15,11 +15,11 @@ function topBuys(mode=1){gCache=G();const o=[];eachUnit((u,p,k)=>{if(u.open&&u.t
 const canBuys=()=>topBuys().filter(q=>q.c<=S.cash&&isFinite(q.pb)),hotOf=l=>l.filter(q=>q.pb<=l[0].pb*1.6),hotFlats=()=>hotOf(canBuys());
 /* bring a set of flats up towards some levels, best value first, without going over a budget */
 const NOCAP=[1e9,1e9,1e9,1e9,1e9,1e9];
-function raiseTo(ts,budget){gCache=G();let left=Math.min(budget,S.cash),n=0;const s0=S.cash,l=[];
+function raiseTo(ts,budget,lim=Infinity){gCache=G();let left=Math.min(budget,S.cash),n=0;const s0=S.cash,l=[];
  const w=ts.map(t=>{const q=sumVal(t.p,t.u);return t.u.ten?rentOf(t.p,t.u)/q:PROPS[t.p.i].base*TUNE.base/6*gCache*.6});
  const look=(j,i)=>{const t=ts[j],a=t.u.f[i],r=t.cap[i]-a;if(r<=0)return{c:Infinity};const m=nextMile(a),k=Math.min(r,m-a<=5?m-a:1);return{j,i,k,c:itemCost(t.p,a,i,k,t.u),v:(val(a+k)-val(a))*loveW(t.p,t.u,i)*w[j]}};
  ts.forEach((t,j)=>{for(let i=0;i<6;i++)l.push(look(j,i))});
- for(let z=0;z<5000&&l.length;z++){let b=-1,bv=-1;for(let x=0;x<l.length;x++){const q=l[x];if(q.c<=left&&q.v/q.c>bv){bv=q.v/q.c;b=x}}if(b<0)break;const q=l[b],t=ts[q.j];if(!upgrade(t.p,t.u,q.i,q.k))break;left-=q.c;n+=q.k;l[b]=look(q.j,q.i)}
+ for(let z=0;z<5000&&l.length;z++){let b=-1,bv=-1;for(let x=0;x<l.length;x++){const q=l[x];if(q.c<=left&&q.v/q.c>bv&&q.c<=q.v*lim){bv=q.v/q.c;b=x}}if(b<0)break;const q=l[b],t=ts[q.j];if(!upgrade(t.p,t.u,q.i,q.k))break;left-=q.c;n+=q.k;l[b]=look(q.j,q.i)}
  return{n,x:s0-S.cash}}
 const allFlats=()=>{const o=[];eachUnit((u,p)=>{if(u.open)o.push({p,u,cap:NOCAP})});return o};
 /* furnishing other flats to match one */
