@@ -41,7 +41,7 @@ function claimRound(){const o=[];for(let z=0;z<30;z++){const j=S.quests.findInde
 function claimAll(){const o=[];for(let z=0;z<8;z++){const l=claimRound();if(!l.length)break;o.push(...l)}return o}
 /* ---- building it back ---- */
 /* what the last city looked like, kept so the next one can be put back the same way */
-const snap=()=>({p:S.props.map(p=>p&&{u:p.units.map(u=>u.open?{f:[...u.f],wp:u.wp,th:u.th}:0),pt:p.pt,ground:p.fac.ground,roof:p.fac.roof}),st:{...S.staff}});
+const snap=()=>({p:S.props.map(p=>p&&{u:p.units.map(u=>u.open?{f:[...u.f],wp:u.wp,th:u.th}:0),pt:p.pt,ground:p.fac.ground,roof:p.fac.roof,cellar:p.fac.cellar}),st:{...S.staff}});
 /* your colours and wallpaper come back on their own */
 function looks(p,k){const o=S.rb&&S.rb.p[p.i];if(!o)return;const u=p.units[k],w=o.u[k];if(w){u.wp=w.wp<S.wps?w.wp:-1;u.th=w.th&&S.th[w.th]?w.th:null}if(o.pt&&!p.pt)p.pt=[...o.pt]}
 const rbTargets=()=>{const o=[];if(S.rb)eachUnit((u,p,k)=>{const w=S.rb.p[p.i]&&S.rb.p[p.i].u[k];if(u.open&&w&&u.f.some((l,i)=>l<w.f[i]))o.push({p,u,cap:w.f})});return o};
@@ -51,12 +51,12 @@ function rebuild(part=1){if(!S.rb)return null;const s0=S.cash,floor=S.cash*(1-pa
  for(let z=0;z<60;z++){let did=0;
   for(const p of owned()){const q=S.rb.p[p.i];if(!q)continue;
    for(let k=0;k<p.units.length;k++)if(q.u[k]&&!p.units[k].open&&can(openCost(p,k))&&openUnit(p,k)){o.fl++;did=1}
-   if(on('fac'))for(const w of['ground','roof']){const f=q[w],g=p.fac[w];if(f&&(!g||g.id===f.id&&g.l<f.l)){const c=facCost(p,g?g.l:0);if(c<=(S.cash-floor)*.2&&buyFac(p,w,f.id)){o.fac++;did=1}}}}
+   if(on('fac'))for(const w of FKEY){const f=q[w],g=p.fac[w];if(f&&(w!=='cellar'||has('cellar'))&&(!g||g.id===f.id&&g.l<f.l)){const c=facCost(p,g?g.l:0);if(c<=(S.cash-floor)*.2&&buyFac(p,w,f.id)){o.fac++;did=1}}}}
   if(on('staff'))for(const s of STAFF)if(sl(s.id)<(S.rb.st[s.id]||0)&&staffCost(s)<=(S.cash-floor)*.2&&hire(s.id)){o.st++;did=1}
   if(!did)break}
  o.up=raiseTo(rbTargets(),S.cash-floor).n;o.x=s0-S.cash;return o}
 /* ---- saves ---- */
 function cleanLate(r){if(!r)return r;const fin=Number.isFinite;r.bm=clamp(r.bm|0,0,3);r.arr=r.arr?1:0;r.tc=Math.max(0,r.tc);r.hist=(Array.isArray(r.hist)?r.hist:[]).filter(h=>Array.isArray(h)&&h.length===3&&h.every(fin)).slice(-12);
- const b=r.rb;r.rb=null;if(b&&Array.isArray(b.p)&&b.p.length===PROPS.length){const fc=(f,k)=>f&&FAC[k].some(z=>z.id===f.id)?{id:f.id,l:clamp(f.l|0,1,10)}:null;
-  r.rb={p:PROPS.map((P,i)=>{const o=b.p[i];if(!o||!Array.isArray(o.u))return null;return{u:Array.from({length:P.u},(_,k)=>{const w=o.u[k];return w&&Array.isArray(w.f)&&w.f.length===6&&w.f.every(l=>fin(l)&&l>=1)?{f:w.f.map(Math.floor),wp:fin(w.wp)?w.wp:-1,th:THEMES.some(z=>z.id===w.th)?w.th:null}:0}),pt:Array.isArray(o.pt)&&PAINT[o.pt[0]]&&TRIM[o.pt[1]]&&DOOR[o.pt[2]]?o.pt.slice(0,3):null,ground:fc(o.ground,'ground'),roof:fc(o.roof,'roof')}}),st:Object.fromEntries(STAFF.map(s=>[s.id,clamp((b.st&&b.st[s.id])|0,0,s.m)]))}}
+ const b=r.rb;r.rb=null;if(b&&Array.isArray(b.p)&&b.p.length>=6){const fc=(f,k)=>f&&FAC[k].some(z=>z.id===f.id)?{id:f.id,l:clamp(f.l|0,1,10)}:null;
+  r.rb={p:PROPS.map((P,i)=>{const o=b.p[i];if(!o||!Array.isArray(o.u))return null;return{u:Array.from({length:P.u},(_,k)=>{const w=o.u[k];return w&&Array.isArray(w.f)&&w.f.length===6&&w.f.every(l=>fin(l)&&l>=1)?{f:w.f.map(Math.floor),wp:fin(w.wp)?w.wp:-1,th:THEMES.some(z=>z.id===w.th)?w.th:null}:0}),pt:Array.isArray(o.pt)&&PAINT[o.pt[0]]&&TRIM[o.pt[1]]&&DOOR[o.pt[2]]?o.pt.slice(0,3):null,ground:fc(o.ground,'ground'),roof:fc(o.roof,'roof'),cellar:fc(o.cellar,'cellar')}}),st:Object.fromEntries(STAFF.map(s=>[s.id,clamp((b.st&&b.st[s.id])|0,0,s.m)]))}}
  return r}

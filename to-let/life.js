@@ -43,9 +43,9 @@ const starsOf=p=>{let m=S.ms[p.i]||0,n=0;while(m){n+=m&1;m>>=1}return n};
 /* ---- one place for each kind of bonus ---- */
 const dist=k=>on('rival')?S.gr.d.reduce((a,x,i)=>a+(x&&DFX[i][0]===k?DFX[i][1]:0),0):0;
 const plusG=()=>(1+dist('rent'))*(1+(liveFx('rent')||0))*(1+.005*bookN())*(1+tp('rent'));
-const rentX=(p,u)=>{const t=u.ten,k=p.units.indexOf(u);let m=1+.06*starsOf(p);m*=1+(petFx(p.i,k).rent||0);if(t.mate)m*=(t.mate.pal?1.6:1.7+(t.mate.wed?.1:0)+(t.kid?.15:0))+(t.mate2?.55:0);if(u.th&&into(t,themeOf(u).hob))m*=1.05;if(k>=0&&pairs(p).some(q=>(q.f&32)&&(q.i===k||q.j===k)))m*=1.1;return m};
-const heartM=(p,k,t)=>1+(trait(t.tr).heart||0)+(city().fx.heart||0)+.25*pk('heart')+giftV('heart')+facFx(p).heart+(petFx(p.i,k).heart||0)+dist('heart')+(liveFx('heart')||0)+tp('heart');
-function moodPlus(p,k,add){const u=p.units[k],t=u.ten,up=[];
+const rentX=(p,u)=>{const t=u.ten,k=p.units.indexOf(u);let m=1+.06*starsOf(p);m*=1+(petFx(p.i,k).rent||0);if(t.fam)m*=2;if(t.mate)m*=(t.mate.pal?1.6:1.7+(t.mate.wed?.1:0)+(t.kid?.15:0))+(t.mate2?.55:0);if(u.th&&into(t,themeOf(u).hob))m*=1.05;if(k>=0&&pairs(p).some(q=>(q.f&32)&&(q.i===k||q.j===k)))m*=1.1;return m};
+const heartM=(p,k,t)=>(fav('heart')?4:1)*heartB(p,k,t),heartB=(p,k,t)=>1+(trait(t.tr).heart||0)+(city().fx.heart||0)+.25*pk('heart')+giftV('heart')+facFx(p).heart+(petFx(p.i,k).heart||0)+dist('heart')+(liveFx('heart')||0)+tp('heart');
+function moodPlus(p,k,add){const u=p.units[k],t=u.ten,up=[];if(fav('mood'))add('Cake',15);
  for(const q of pairs(p)){if(q.i!==k&&q.j!==k)continue;const o=q.i===k?q.b:q.a,n=duo(o),near=Math.abs(q.i-q.j)===1;
   if(q.f&1)up.push([`In love with ${n}`,16]);else if(q.v>=85)up.push([`Best friends with ${n}`,near?12:7]);else if(q.v>=40)up.push([`Friends with ${n}`,near?8:4]);else if(near&&into(o,t.hob))up.push([`${nick(folk(o).find(q=>q.hob===t.hob))} is into ${t.hob} too`,4]);
   if(q.v<=-85)add(`Can’t stand ${n}`,near?-14:-7);else if(q.v<=-40)add(`Has fallen out with ${n}`,near?-10:-4)}
@@ -109,7 +109,7 @@ function answerM(m,j,r){const T=momT(m),o=T[1+j],a=m.a&&byId(m.a),b=m.b&&byId(m.
 let DU=null;
 const duelM=(p,k)=>1+(clubFx(p).duel||0)+(petFx(p.i,k).duel||0)+giftV('duel')+(liveFx('duel')||0)+.06*sl('law');
 const power=(t,p,k)=>10*t.st*(1+.12*t.ht)*(.6+t.h/125)*(1+.1*S.gr.pl)*duelM(p,k)*(t.mate?1.15:1)*(t.mate2?1.1:1);
-const bossPow=d=>[125,205,320,480,700,980][d]*1.4**S.city*(S.gr.ct&&S.gr.ct.d===d?.9:1);
+const bossPow=d=>[125,205,320,480,700,980][d]*1.4**Math.min(S.city,3)*1.06**Math.max(0,S.city-3)*(S.gr.ct&&S.gr.ct.d===d?.9:1);
 const plCost=()=>reward(9)*1.3**S.gr.pl;
 function buyPl(){const c=plCost();if(S.cash<c||S.gr.pl>=40)return false;S.cash-=c;S.gr.pl++;return true}
 const roster=()=>{const o=[];eachUnit((u,p,k)=>{if(u.ten)o.push({t:u.ten,p,k,pw:power(u.ten,p,k)})});return o.sort((a,b)=>b.pw-a.pw)};
@@ -161,14 +161,14 @@ function shiftStart(day){if(S.sh.day!==day)S.sh=Object.assign(S.sh,{day,n:0});if
 Object.assign(QT,{duel:()=>1,cs:()=>1,pet:()=>clamp(S.pets.length*2,5,24),catch:()=>5,shift:()=>8});Object.assign(QN,{duel:()=>'Win a showdown with Grabb’s lot',cs:()=>'Solve a mystery',pet:n=>`Fuss your pets ${n} times`,catch:n=>`Catch ${n} things from the live event`,shift:n=>`Fix ${n} things on the long shift`});
 const ONCE={duel:1,cs:1,pet:1,catch:1,shift:1};
 const QOK={duel:()=>on('rival')&&!S.gr.d[5],cs:()=>on('cases'),pet:()=>S.pets.length>0,catch:()=>on('live'),shift:()=>on('shift'),
- col:()=>owned().some(p=>!auto(p.i)),ht:()=>{let y=false;eachUnit(u=>{if(!u.ten||u.ten.ht<HMAX)y=true});return y},mv:()=>owned().length>1&&(S.props.includes(null)||owned().some(p=>p.units.some(u=>!u.ten))),fix:()=>S.mine||on('shift')||!(S.own.auto||sl('care')>7)};
+ col:()=>owned().some(p=>!auto(p.i)),ht:()=>{let y=false;eachUnit(u=>{if(!u.ten||u.ten.ht<hMax())y=true});return y},mv:()=>owned().length>1&&(S.props.includes(null)||owned().some(p=>p.units.some(u=>!u.ten))),fix:()=>S.mine||on('shift')||!(S.own.auto||sl('care')>7)};
 /* spend up to a budget on whatever's best value across a whole building */
 const doUp=(p,budget)=>raiseTo(p.units.filter(u=>u.open).map(u=>({p,u,cap:NOCAP})),budget);
 /* every pet that's ready */
 function fussAll(){let n=0,g=0,up=[];for(const q of S.pets){const r=fuss(q);if(r){n++;g+=r.g;if(r.up)up.push(q.n)}}return{n,g,up}}
 /* ---- once a second ---- */
 function lifeTick(dt,r){cgen++;
- if(on('bonds')){for(const p of owned())for(const q of pairs(p)){const key=bkey(q.a.id,q.b.id),near=q.j-q.i===1;let x=S.bonds[key];if(!x)x=S.bonds[key]=[q.a.hob===q.b.hob?14:0,0];const c0=compat(q.a,q.b,near,1+facFx(p).tol),b=1+(petFx(p.i,q.i).bond||0)+(petFx(p.i,q.j).bond||0)+tp('bond')+.12*sl('soc');let c=c0;if((x[1]&1)&&c<.1)c=.1;x[0]=clamp(x[0]+c*.2*dt*(near?1:.45)*(c>0?b:1),-100,100);
+ if(on('bonds')){for(const p of owned())for(const q of pairs(p)){const key=bkey(q.a.id,q.b.id),near=q.j-q.i===1;let x=S.bonds[key];if(!x)x=S.bonds[key]=[q.a.hob===q.b.hob?14:0,0];const c0=compat(q.a,q.b,near,1+facFx(p).tol),b=1+(petFx(p.i,q.i).bond||0)+(petFx(p.i,q.j).bond||0)+tp('bond')+.12*sl('soc')+(city().fx.bond||0);let c=c0;if((x[1]&1)&&c<.1)c=.1;x[0]=clamp(x[0]+c*.2*dt*(near?1:.45)*(c>0?b:1),-100,100);
    if(x[0]>=40&&!(x[1]&16)){x[1]|=16;S.st.pal++;quest('bond',1);addXp(6);ev.push(['pal',p.i,q.i,q.j,duo(q.a),duo(q.b)])}}
   for(const p of owned()){const o=S.ms[p.i]||0;MAST.forEach((m,j)=>{if(!(S.ms[p.i]>>j&1)&&m.v(p)>=1){S.ms[p.i]=(S.ms[p.i]||0)|1<<j;S.st.ms++;addGems(6);addXp(25);passXp(20);ev.push(['star',p.i,j])}})}
   eachUnit(u=>{if(u.ten&&u.ten.mate)u.ten.mate.age+=dt});

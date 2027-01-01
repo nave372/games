@@ -13,9 +13,14 @@ const PROPS=[
  {id:'canal',n:'Canal House',u:5,cost:2.5e6,base:52,c:900,wall:'#5d8a94',trim:'#e7f1ee',door:'#e2a21b',style:2,tw:'Lovely view, but twice the repairs. Rent is 25% higher',fx:{rent:.25,brk:2}},
  {id:'harbour',n:'Harbour Court',u:6,cost:1.6e8,base:520,c:1.6e4,wall:'#e8e2d6',trim:'#37658f',door:'#c8402f',style:3,tw:'Seagulls. Everyone here can sleep through one more level of noise',fx:{tol:1}},
  {id:'glass',n:'The Glassworks',u:7,cost:5e9,base:5600,c:3.2e5,wall:'#6b5b73',trim:'#f0dfe6',door:'#f0b429',style:4,tw:'Arty crowd. Decor counts double for everybody',fx:{dec:1}},
- {id:'sky',n:'Skyline Tower',u:8,cost:2.5e11,base:6.4e4,c:7e6,wall:'#3f5f8a',trim:'#d6e8f7',door:'#eef4fa',style:5,tw:'Tenants expect the best, and pay 60% more for it',fx:{rent:.6,exp:1.3}}];
+ {id:'sky',n:'Skyline Tower',u:8,cost:2.5e11,base:6.4e4,c:7e6,wall:'#3f5f8a',trim:'#d6e8f7',door:'#eef4fa',style:5,tw:'Tenants expect the best, and pay 60% more for it',fx:{rent:.6,exp:1.3}},
+ {id:'light',n:'Lighthouse Point',u:4,cost:1,nd:.35,base:7e5,c:1.5e8,wall:'#f0ebe0',trim:'#c8402f',door:'#2f5f8f',style:6,dr:'light',tw:'You can see the lamp for miles. Better applicants turn up in every building you own',fx:{}},
+ {id:'palace',n:'The Palace Theatre',u:6,cost:1,nd:.55,base:7.8e6,c:3.3e9,wall:'#8a2f4a',trim:'#f2c14e',door:'#22304f',style:7,dr:'palace',tw:'There’s a show on every night. Hearts fill twice as fast here, but it’s never quiet',fx:{heart:1,tol:-1}},
+ {id:'castle',n:'Wren Castle',u:7,cost:1,nd:.72,base:8.6e7,c:7e10,wall:'#9a958a',trim:'#d8d2c4',door:'#7a2f2f',style:8,dr:'castle',tw:'Walls six feet thick. Nobody ever hears the neighbours, and everyone’s 8 points happier',fx:{tol:4,mood:8}},
+ {id:'air',n:'The Airship',u:8,cost:1,nd:.86,base:9.5e8,c:1.5e12,wall:'#c98a4a',trim:'#f4e6c4',door:'#1f6f6a',style:9,dr:'air',tw:'It’s tied up where the town runs out. Rent’s doubled, and so is what they expect',fx:{rent:1,exp:2}}];
 const FAC={
  ground:[{id:'laundry',n:'Laundry room',d:l=>`Everyone in the building is ${4+2*l} points happier`,fx:l=>({mood:4+2*l})},{id:'cafe',n:'Café',d:l=>`Rent here is up ${10+6*l}%`,fx:l=>({rent:.1+.06*l})},{id:'gym',n:'Gym',d:l=>`Hearts here fill ${20+15*l}% faster`,fx:l=>({heart:.2+.15*l})}],
+ cellar:[{id:'pool',n:'Swimming pool',d:l=>`Everyone in the building is ${3+2*l} points happier, and hearts fill ${10+10*l}% faster`,fx:l=>({mood:3+2*l,heart:.1+.1*l})},{id:'wine',n:'Wine cellar',d:l=>`Rent here is up ${15+8*l}%`,fx:l=>({rent:.15+.08*l})},{id:'works',n:'Workshop',d:l=>`Furniture here costs ${3*l}% less, and things break ${6*l}% less often`,fx:l=>({cost:.03*l,brk:1-.06*l})}],
  roof:[{id:'garden',n:'Roof garden',d:l=>`Neighbours get on: ${3+2*l} points happier, and one less level of noise`,fx:l=>({mood:3+2*l,tol:1})},{id:'cinema',n:'Rooftop cinema',d:l=>`Rent here is up ${12+6*l}%, but it’s a bit noisy`,fx:l=>({rent:.12+.06*l,noise:1})},{id:'solar',n:'Solar panels',d:l=>`Upgrades here cost ${5+3*l}% less, and things break less often`,fx:l=>({cost:.05+.03*l,brk:.6})}]};
 const HOB=['music','books','cooking','gaming','plants','sport','films','crafts'];
 const TRAITS=[
@@ -131,9 +136,15 @@ const CITIES=[
  {n:'Highmoor',tw:'Quiet hills. Tenants can stand one less level of noise, and hearts fill 40% faster',sky:['#9fb8dc','#f0e6f2'],hill:'#8c9a78',far:'#a5a9c4',fx:{tol:-1,heart:.4}},
  {n:'Neon Quay',tw:'Rent is 60% higher and everybody expects better furniture',sky:['#5a4fa8','#f29ac0'],hill:'#5b5488',far:'#7a68a8',fx:{rent:.6,exp:1.25}},
  {n:'Frostholm',tw:'It’s freezing. Heating counts triple for everybody',sky:['#a8d4ee','#f7fbff'],hill:'#e4eef5',far:'#bcd3e2',fx:{hot:2}},
- {n:'The Orbital',tw:'No weather, no neighbours’ committee. Rent is doubled, upgrades cost 25% more',sky:['#1b1740','#5b3f8f'],hill:'#4a4270',far:'#3a3462',fx:{rent:1,cost:.25}}];
+ {n:'The Orbital',tw:'No weather, no neighbours’ committee. Rent is doubled, upgrades cost 25% more',sky:['#1b1740','#5b3f8f'],hill:'#4a4270',far:'#3a3462',fx:{rent:1,cost:.25},sp:1},
+ {n:'Little Tranquility',tw:'It’s the Moon. Nothing weighs much, so everything’s 20% cheaper, but hearts fill 20% slower up here',sky:['#0e0d2a','#3b3a68'],hill:'#b4b2c6',far:'#7f7d9c',fx:{cost:-.2,heart:-.2},sp:1},
+ {n:'Ashmouth',tw:'There’s a volcano. Things break twice as often, but rent’s up 80%',sky:['#5a2a3a','#f2945a'],hill:'#6b4a48',far:'#8a5a58',fx:{rent:.8,brk:2}},
+ {n:'Fathom',tw:'It’s under the sea. Sound doesn’t carry, so people can stand two more levels of noise',sky:['#0f4a6e','#3fa7b8'],hill:'#3f8a78',far:'#2f7088',fx:{tol:2},dry:1},
+ {n:'Greenhollow',tw:'Everybody lives up a tree. Friendships and hearts both come 50% faster',sky:['#8fc98a','#f2f0c0'],hill:'#5f9a4a',far:'#7fae6a',fx:{bond:.5,heart:.5}},
+ {n:'Brasswick',tw:'The whole town runs on clockwork. Staff cost half as much, and shops take 50% more',sky:['#c9a06a','#f6e2b8'],hill:'#a8824a',far:'#b8925a',fx:{staff:.5,shop:.5}},
+ {n:'Basin Town, again',tw:'Everybody remembers you. They’re all 10 points happier, and better people turn up',sky:['#f2a06a','#fde0b0'],hill:'#9ab58a',far:'#c9a88f',fx:{mood:10,app:.25}}];
 const STAFF=[
- {id:'agent',n:'Letting agent',who:'Fergal',d:l=>`Collects rent for you in ${l>5?'every building':l+' building'+(l>1?'s':'')}${l>6?', and raises it '+(l-6)*4+'%':''}`,c:900,g:9,m:20},
+ {id:'agent',n:'Letting agent',who:'Fergal',d:l=>`Collects rent for you in ${l>=propN()?'every building':l+' building'+(l>1?'s':'')}${l>6?', and raises it '+(l-6)*4+'%':''}`,c:900,g:9,m:20},
  {id:'care',n:'Caretaker',who:'Mags',d:l=>`Fixes one problem every ${careT(l)} seconds`,c:2500,g:6,m:15},
  {id:'clean',n:'Cleaner',who:'Otto',d:l=>`Everyone’s ${l*1.5} points happier`,c:6e3,g:7,m:12},
  {id:'acc',n:'Accountant',who:'Ines',d:l=>`While you’re away you earn ${50+l*5}% of the rent, for up to ${4+l} hours`,c:1.5e4,g:8,m:10},
