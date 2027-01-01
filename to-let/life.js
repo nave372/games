@@ -43,7 +43,7 @@ const starsOf=p=>{let m=S.ms[p.i]||0,n=0;while(m){n+=m&1;m>>=1}return n};
 /* ---- one place for each kind of bonus ---- */
 const dist=k=>on('rival')?S.gr.d.reduce((a,x,i)=>a+(x&&DFX[i][0]===k?DFX[i][1]:0),0):0;
 const plusG=()=>(1+dist('rent'))*(1+(liveFx('rent')||0))*(1+.005*bookN())*(1+tp('rent'));
-const rentX=(p,u)=>{const t=u.ten,k=p.units.indexOf(u);let m=1+.06*starsOf(p);m*=1+(petFx(p.i,k).rent||0);if(t.fam)m*=2;if(t.mate)m*=(t.mate.pal?1.6:1.7+(t.mate.wed?.1:0)+(t.kid?.15:0))+(t.mate2?.55:0);if(u.th&&into(t,themeOf(u).hob))m*=1.05;if(k>=0&&pairs(p).some(q=>(q.f&32)&&(q.i===k||q.j===k)))m*=1.1;return m};
+const rentX=(p,u)=>{const t=u.ten,k=p.units.indexOf(u);let m=(1+.06*starsOf(p))*rkM(p);m*=1+(petFx(p.i,k).rent||0);if(t.fam)m*=2;if(t.mate)m*=(t.mate.pal?1.6:1.7+(t.mate.wed?.1:0)+(t.kid?.15:0))+(t.mate2?.55:0);if(u.th&&into(t,themeOf(u).hob))m*=1.05;if(k>=0&&pairs(p).some(q=>(q.f&32)&&(q.i===k||q.j===k)))m*=1.1;return m};
 const heartM=(p,k,t)=>(fav('heart')?4:1)*heartB(p,k,t),heartB=(p,k,t)=>1+(trait(t.tr).heart||0)+(city().fx.heart||0)+.25*pk('heart')+giftV('heart')+facFx(p).heart+(petFx(p.i,k).heart||0)+dist('heart')+(liveFx('heart')||0)+tp('heart');
 function moodPlus(p,k,add){const u=p.units[k],t=u.ten,up=[];if(fav('mood'))add('Cake',15);
  for(const q of pairs(p)){if(q.i!==k&&q.j!==k)continue;const o=q.i===k?q.b:q.a,n=duo(o),near=Math.abs(q.i-q.j)===1;

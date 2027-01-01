@@ -21,7 +21,7 @@ function music(){
  if(!S.music||!ac||ac.state!=='running'||document.hidden){nextNote=0;return}
  if(!mg){mg=ac.createGain();mg.gain.value=.42;mg.connect(ac.destination)}
  if(!nextNote||nextNote<ac.currentTime-.2)nextNote=ac.currentTime+.06;
- if(DU)return battle();const n=nightK(),len=S.boost>0?.15:.19+n*.03,key=[0,-3,2,-5,4,-1][S.city%6],hz=q=>130.81*2**((q+key)/12);
+ if(DU)return battle();const n=nightK(),len=S.pdt>0?.1:S.boost>0?.15:.19+n*.03,key=[0,-3,2,-5,4,-1][S.city%6],hz=q=>130.81*2**((q+key)/12);
  while(nextNote<ac.currentTime+.4){const b=Math.floor(step/8)%8,ch=CH[b],s=step%8,t=nextNote+(step%2?len*.3:0),sec=Math.floor(step/64)%4;
   if(s===0)tone(hz(ch[0]-12),hz(ch[0]-12),.5,.17,'triangle',t,mg);if(s===4)tone(hz(ch[2]-24),hz(ch[2]-24),.4,.15,'triangle',t,mg);if(s===7)tone(hz(ch[0]-13),hz(ch[0]-13),.14,.1,'triangle',t,mg);
   if(s===2||s===5)ch.slice(1).forEach((q,i)=>tone(hz(q+12),hz(q+12),s===2?.32:.18,.022,'sine',t+i*.012,mg));

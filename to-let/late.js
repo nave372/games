@@ -5,7 +5,7 @@ const freshLate=()=>({bm:0,arr:1,tc:0,tk:1,hist:[],rb:null});
 const plainInc=()=>(rentInc()+shopInc())*(S.loan>0?.7:1);
 const sumVal=(p,u)=>{let q=0;for(let j=0;j<6;j++)q+=val(u.f[j])*loveW(p,u,j);return q};
 /* how much more an upgrade brings in, a second */
-function upGain(p,u,i,n){if(!u.ten)return 0;const l=u.f[i],q=sumVal(p,u);return q?rentOf(p,u)/(S.boost>0?2:1)*(val(l+n)-val(l))*loveW(p,u,i)/q:0}
+function upGain(p,u,i,n){if(!u.ten)return 0;const l=u.f[i],q=sumVal(p,u);return q?rentOf(p,u)/tmpM()*(val(l+n)-val(l))*loveW(p,u,i)/q:0}
 const upPay=(p,u,i,n)=>{const g=upGain(p,u,i,n);return g>0?itemCost(p,u.f[i],i,n,u)/g:Infinity};
 /* the best thing to buy in one flat, for a given buy amount */
 function flatBuy(p,k,mode=1){const u=p.units[k],i=bestItem(p,u),l=u.f[i],m=nextMile(l),n=mode===5?5:mode==='mile'?m-l:mode==='max'?buyMax(p,u,i):m-l<=5?m-l:1;return{p:p.i,k,i,n,c:itemCost(p,l,i,n,u),pb:upPay(p,u,i,n)}}

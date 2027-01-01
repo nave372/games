@@ -40,7 +40,7 @@ const tdef=id=>TRADE.find(x=>x.id===id),shopOf=id=>S.shops[id]||null,ownShops=()
 const jobOf=id=>{for(const k in S.shops)if(S.shops[k].m===id)return tdef(k);return null};
 const shopsOpen=()=>on('shops')&&!chOn('shut');
 /* ---- what a shop's worth ---- */
-const rentInc=()=>income()/(S.boost>0?2:1);
+const rentInc=()=>income()/tmpM();
 /* prices go by the best rent you've had in this city, so they can't be dodged by emptying the place */
 /* Every city has its own set price list, like it does for buildings. shopU is about what a city's worth a second by the time you leave, and each move makes levels a little easier to get.
    Anybody part way through a city from before the list keeps their old price, which went up with their rent, until it reaches the set one */
